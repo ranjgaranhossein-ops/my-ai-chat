@@ -1,12 +1,11 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<!DOCTYPE html><html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI CHAT</title>
-
-<style>
-* { box-sizing: border-box; }
+<title>AI CHAT</title><style>
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -55,6 +54,7 @@ header p {
     max-width: 85%;
     line-height: 1.8;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
 .user {
@@ -99,33 +99,22 @@ button {
 button:disabled {
     opacity: 0.5;
 }
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><header>
     <h2>AI CHAT</h2>
-    <p>همیشه آماده گفت‌وگو با تو</p>
-</header>
-
-<div class="chat">
-
-    <div id="messages">
-        <div class="message ai">
-            سلام! 👋 به هوش مصنوعی ما خوش آمدی.
-            من آماده گفت‌وگو هستم!
-        </div>
+    <p>هوش مصنوعی اختصاصی محمد حسین رنجگران</p>
+</header><div class="chat"><div id="messages">
+    <div class="message ai">
+        سلام! 👋
+        من آماده گفت‌وگو با تو هستم.
     </div>
-
-    <div class="input-area">
-        <input id="input" placeholder="پیامت رو بنویس...">
-        <button id="send" onclick="sendMessage()">ارسال</button>
-    </div>
-
 </div>
 
-<script>
+<div class="input-area">
+    <input id="input" placeholder="پیامت رو بنویس..." autocomplete="off">
+    <button id="send" onclick="sendMessage()">ارسال</button>
+</div>
+
+</div><script>
 
 const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
 
@@ -133,12 +122,16 @@ const messages = document.getElementById("messages");
 const input = document.getElementById("input");
 const send = document.getElementById("send");
 
+let history = [];
+
 function addMessage(text, type) {
     const div = document.createElement("div");
     div.className = "message " + type;
     div.textContent = text;
+
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
+
     return div;
 }
 
@@ -146,7 +139,7 @@ async function sendMessage() {
 
     const message = input.value.trim();
 
-    if (!message) return;
+    if (!message || send.disabled) return;
 
     addMessage(message, "user");
 
@@ -163,30 +156,39 @@ async function sendMessage() {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: message
+                message: message,
+                history: history
             })
         });
 
-        if (!response.ok) {
-            throw new Error("خطا در اتصال به سرور");
-        }
-
         const data = await response.json();
 
-        if (data.result && data.result.response) {
-            loading.textContent = data.result.response;
-        } else {
-            loading.textContent = "پاسخ معتبری دریافت نشد.";
+        if (!response.ok || !data.success || !data.reply) {
+            throw new Error(
+                data.error || data.reply || "پاسخ معتبری دریافت نشد."
+            );
         }
+
+        const reply = data.reply;
+
+        loading.textContent = reply;
+
+        history.push(
+            { role: "user", content: message },
+            { role: "assistant", content: reply }
+        );
+
+        history = history.slice(-15);
 
     } catch (error) {
 
-        loading.textContent = "ارتباط با هوش مصنوعی برقرار نشد. دوباره تلاش کن.";
+        loading.textContent = "خطا: " + error.message;
 
     }
 
     send.disabled = false;
     input.focus();
+
 }
 
 input.addEventListener("keydown", function(event) {
@@ -195,7 +197,5 @@ input.addEventListener("keydown", function(event) {
     }
 });
 
-</script>
-
-</body>
+</script></body>
 </html>
