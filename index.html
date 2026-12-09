@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>هوش مصنوعی من</title>
+<title>AI CHAT</title>
 
 <style>
 * {
@@ -18,7 +18,7 @@ body {
 }
 
 header {
-    padding: 20px;
+    padding: 22px;
     background: #192238;
     text-align: center;
     border-bottom: 1px solid #303d58;
@@ -27,6 +27,7 @@ header {
 header h2 {
     margin: 0;
     color: #65aaff;
+    font-size: 25px;
 }
 
 header p {
@@ -37,7 +38,7 @@ header p {
 .chat {
     max-width: 800px;
     margin: auto;
-    height: calc(100vh - 125px);
+    height: calc(100dvh - 110px);
     display: flex;
     flex-direction: column;
     padding: 15px;
@@ -55,6 +56,7 @@ header p {
     margin: 12px 0;
     max-width: 85%;
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .user {
@@ -89,4 +91,38 @@ input {
 
 button {
     border: none;
-    background: #
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>AI CHAT</h2>
+    <p>همیشه آماده گفت‌وگو با تو</p>
+</header>
+
+<div class="chat">
+
+    <div id="messages">
+        <div class="message ai">
+            سلام! 👋 به هوش مصنوعی ما خوش آمدی.
+            من آماده گفت‌وگو هستم!
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input id="input" placeholder="پیامت رو بنویس...">
+        <button onclick="sendMessage()">ارسال</button>
+    </div>
+
+</
