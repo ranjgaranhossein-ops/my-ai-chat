@@ -2,8 +2,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI CHAT</title><style>
-* { box-sizing: border-box; }
+<title>ZERO AI</title><style>
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -13,7 +15,7 @@ body {
 }
 
 header {
-    padding: 22px;
+    padding: 18px;
     background: #192238;
     text-align: center;
     border-bottom: 1px solid #303d58;
@@ -22,7 +24,8 @@ header {
 header h2 {
     margin: 0;
     color: #65aaff;
-    font-size: 25px;
+    font-size: 28px;
+    letter-spacing: 2px;
 }
 
 header p {
@@ -30,10 +33,91 @@ header p {
     font-size: 13px;
 }
 
+#language {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.app {
+    display: flex;
+    height: calc(100dvh - 125px);
+}
+
+/* نوار کناری */
+
+.sidebar {
+    width: 240px;
+    min-width: 190px;
+    background: #192238;
+    border-left: 1px solid #303d58;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.new-chat {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.sidebar-title {
+    color: #9baac5;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+#chat-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.chat-item {
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 7px;
+    background: #222f47;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    align-items: center;
+}
+
+.chat-item.active {
+    background: #31466c;
+}
+
+.chat-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+.delete-chat {
+    color: #ff7777;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* بخش چت */
+
 .chat {
-    max-width: 800px;
-    margin: auto;
-    height: calc(100dvh - 110px);
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     padding: 15px;
@@ -85,7 +169,7 @@ input {
     font-size: 15px;
 }
 
-button {
+#send {
     border: none;
     background: #2563eb;
     color: white;
@@ -97,20 +181,79 @@ button {
 button:disabled {
     opacity: 0.5;
 }
-</style></head><body><header>
-    <h2>AI CHAT</h2>
-    <p>هوش مصنوعی اختصاصی محمد حسین رنجگران</p>
-</header><div class="chat"><div id="messages">
-    <div class="message ai">
-        سلام! 👋
-        آماده گفت‌وگو با تو هستم.
-    </div>
-</div>
 
-<div class="input-area">
-    <input id="input" placeholder="پیامت رو بنویس..." autocomplete="off">
-    <button id="send" onclick="sendMessage()">ارسال</button>
-</div>
+@media(max-width:600px) {
+    .sidebar {
+        width: 125px;
+        min-width: 125px;
+        padding: 8px;
+    }
+
+    .chat-item {
+        padding: 9px 6px;
+        font-size: 11px;
+    }
+
+    .new-chat {
+        font-size: 11px;
+        padding: 10px 4px;
+    }
+
+    .chat {
+        padding: 7px;
+    }
+
+    .message {
+        max-width: 95%;
+        font-size: 13px;
+    }
+
+    #send {
+        padding: 10px;
+    }
+}
+</style></head><body><header>
+    <h2>ZERO AI</h2><p id="subtitle">
+    هر روز یک قدم جلوتر؛ آینده از آنِ تلاش توست! 🚀
+</p>
+
+<button id="language" onclick="changeLanguage()">
+    🇬🇧 English
+</button>
+
+</header><div class="app"><aside class="sidebar">
+
+    <button class="new-chat" onclick="newChat()">
+        + گفت‌وگوی جدید
+    </button>
+
+    <div class="sidebar-title" id="history-title">
+        گفت‌وگوهای قبلی
+    </div>
+
+    <div id="chat-list"></div>
+
+</aside>
+
+<main class="chat">
+
+    <div id="messages"></div>
+
+    <div class="input-area">
+
+        <input
+            id="input"
+            placeholder="پیامت رو بنویس..."
+            autocomplete="off"
+        >
+
+        <button id="send" onclick="sendMessage()">
+            ارسال
+        </button>
+
+    </div>
+
+</main>
 
 </div><script>
 
@@ -119,16 +262,255 @@ const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
 const messages = document.getElementById("messages");
 const input = document.getElementById("input");
 const send = document.getElementById("send");
+const chatList = document.getElementById("chat-list");
 
+let language = "fa";
+
+let conversations = JSON.parse(
+    localStorage.getItem("zero_ai_chats") || "[]"
+);
+
+let activeChatId = null;
 let history = [];
 
+function saveChats() {
+    localStorage.setItem(
+        "zero_ai_chats",
+        JSON.stringify(conversations)
+    );
+}
+
+function createId() {
+    return Date.now().toString() +
+        Math.random().toString(36).slice(2);
+}
+
+function renderSidebar() {
+
+    chatList.innerHTML = "";
+
+    conversations.slice().reverse().forEach(chat => {
+
+        const item = document.createElement("div");
+
+        item.className = "chat-item" +
+            (chat.id === activeChatId ? " active" : "");
+
+        const name = document.createElement("span");
+        name.className = "chat-name";
+        name.textContent = chat.title;
+
+        const del = document.createElement("button");
+        del.className = "delete-chat";
+        del.textContent = "×";
+        del.title = language === "fa" ? "حذف" : "Delete";
+
+        del.onclick = function(event) {
+            event.stopPropagation();
+            deleteChat(chat.id);
+        };
+
+        item.appendChild(name);
+        item.appendChild(del);
+
+        item.onclick = () => openChat(chat.id);
+
+        chatList.appendChild(item);
+
+    });
+
+}
+
+function createConversation() {
+
+    const chat = {
+        id: createId(),
+        title: language === "fa" ? "گفت‌وگوی جدید" : "New chat",
+        messages: []
+    };
+
+    conversations.push(chat);
+
+    activeChatId = chat.id;
+    history = [];
+
+    saveChats();
+    renderSidebar();
+    renderMessages();
+
+    return chat;
+}
+
+function newChat() {
+
+    if (send.disabled) return;
+
+    activeChatId = null;
+    history = [];
+
+    renderMessages();
+    renderSidebar();
+
+    input.focus();
+}
+
+function getActiveChat() {
+
+    return conversations.find(
+        chat => chat.id === activeChatId
+    );
+
+}
+
+function openChat(id) {
+
+    if (send.disabled) return;
+
+    const chat = conversations.find(
+        item => item.id === id
+    );
+
+    if (!chat) return;
+
+    activeChatId = id;
+
+    history = chat.messages.map(item => ({
+        role: item.role,
+        content: item.content
+    }));
+
+    renderMessages();
+    renderSidebar();
+
+}
+
+function deleteChat(id) {
+
+    conversations = conversations.filter(
+        chat => chat.id !== id
+    );
+
+    if (activeChatId === id) {
+        activeChatId = null;
+        history = [];
+        renderMessages();
+    }
+
+    saveChats();
+    renderSidebar();
+
+}
+
+function renderMessages() {
+
+    messages.innerHTML = "";
+
+    const chat = getActiveChat();
+
+    if (!chat || chat.messages.length === 0) {
+
+        addMessage(
+            language === "fa"
+                ? "سلام! 👋 به ZERO AI خوش آمدی. آماده گفت‌وگو با تو هستم!"
+                : "Hello! 👋 Welcome to ZERO AI. I'm ready to chat!",
+            "ai"
+        );
+
+        return;
+    }
+
+    chat.messages.forEach(item => {
+        addMessage(item.content, item.role);
+    });
+
+}
+
 function addMessage(text, type) {
+
     const div = document.createElement("div");
+
     div.className = "message " + type;
     div.textContent = text;
+
     messages.appendChild(div);
+
     messages.scrollTop = messages.scrollHeight;
+
     return div;
+}
+
+function saveMessage(role, content) {
+
+    const chat = getActiveChat();
+
+    if (!chat) return;
+
+    chat.messages.push({
+        role,
+        content
+    });
+
+    if (role === "user" && chat.title === "گفت‌وگوی جدید" ||
+        role === "user" && chat.title === "New chat") {
+
+        chat.title = content.slice(0, 30);
+
+    }
+
+    saveChats();
+    renderSidebar();
+
+}
+
+function changeLanguage() {
+
+    language = language === "fa" ? "en" : "fa";
+
+    if (language === "en") {
+
+        document.documentElement.lang = "en";
+        document.documentElement.dir = "ltr";
+
+        document.getElementById("subtitle").textContent =
+            "Every day one step forward; your future starts today! 🚀";
+
+        document.getElementById("language").textContent =
+            "🇮🇷 فارسی";
+
+        document.getElementById("history-title").textContent =
+            "Previous chats";
+
+        document.querySelector(".new-chat").textContent =
+            "+ New chat";
+
+        input.placeholder = "Write your message...";
+        send.textContent = "Send";
+
+    } else {
+
+        document.documentElement.lang = "fa";
+        document.documentElement.dir = "rtl";
+
+        document.getElementById("subtitle").textContent =
+            "هر روز یک قدم جلوتر؛ آینده از آنِ تلاش توست! 🚀";
+
+        document.getElementById("language").textContent =
+            "🇬🇧 English";
+
+        document.getElementById("history-title").textContent =
+            "گفت‌وگوهای قبلی";
+
+        document.querySelector(".new-chat").textContent =
+            "+ گفت‌وگوی جدید";
+
+        input.placeholder = "پیامت رو بنویس...";
+        send.textContent = "ارسال";
+
+    }
+
+    renderMessages();
+    renderSidebar();
+
 }
 
 async function sendMessage() {
@@ -137,40 +519,61 @@ async function sendMessage() {
 
     if (!message || send.disabled) return;
 
+    if (!activeChatId) {
+        createConversation();
+    }
+
+    const chat = getActiveChat();
+
     addMessage(message, "user");
+    saveMessage("user", message);
+
+    history.push({
+        role: "user",
+        content: message
+    });
+
     input.value = "";
     send.disabled = true;
 
-    const loading = addMessage("در حال فکر کردن... 🤔", "ai");
+    const loading = addMessage(
+        language === "fa"
+            ? "در حال فکر کردن... 🤔"
+            : "Thinking... 🤔",
+        "ai"
+    );
 
     try {
 
         const response = await fetch(API_URL, {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
                 message: message,
-                history: history
+                history: history.slice(0, -1),
+                language: language
             })
+
         });
 
         const raw = await response.text();
-
-        console.log("SERVER RESPONSE:", raw);
 
         let data;
 
         try {
             data = JSON.parse(raw);
-        } catch (e) {
-            throw new Error("پاسخ سرور JSON معتبر نیست: " + raw.slice(0, 300));
+        } catch {
+            throw new Error("پاسخ سرور معتبر نیست: " + raw.slice(0, 200));
         }
 
         if (!response.ok || !data.success || !data.reply) {
             throw new Error(
-                data.error || data.reply || "پاسخ معتبر دریافت نشد."
+                data.error || data.reply || "خطای دریافت پاسخ"
             );
         }
 
@@ -178,16 +581,18 @@ async function sendMessage() {
 
         loading.textContent = reply;
 
-        history.push(
-            { role: "user", content: message },
-            { role: "assistant", content: reply }
-        );
+        history.push({
+            role: "assistant",
+            content: reply
+        });
 
-        history = history.slice(-15);
+        saveMessage("assistant", reply);
 
     } catch (error) {
 
-        loading.textContent = "خطا: " + error.message;
+        loading.textContent =
+            (language === "fa" ? "خطا: " : "Error: ") +
+            error.message;
 
     } finally {
 
@@ -195,13 +600,21 @@ async function sendMessage() {
         input.focus();
 
     }
+
 }
 
 input.addEventListener("keydown", function(event) {
+
     if (event.key === "Enter") {
         sendMessage();
     }
+
 });
+
+// بارگذاری گفت‌وگوهای ذخیره‌شده
+
+renderSidebar();
+renderMessages();
 
 </script></body>
 </html>
