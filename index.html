@@ -6,9 +6,7 @@
 <title>AI CHAT</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -98,8 +96,8 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: #1d4ed8;
+button:disabled {
+    opacity: 0.5;
 }
 </style>
 </head>
@@ -122,7 +120,82 @@ button:hover {
 
     <div class="input-area">
         <input id="input" placeholder="پیامت رو بنویس...">
-        <button onclick="sendMessage()">ارسال</button>
+        <button id="send" onclick="sendMessage()">ارسال</button>
     </div>
 
-</
+</div>
+
+<script>
+
+const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
+const send = document.getElementById("send");
+
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+}
+
+async function sendMessage() {
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+
+    input.value = "";
+    send.disabled = true;
+
+    const loading = addMessage("در حال فکر کردن... 🤔", "ai");
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("خطا در اتصال به سرور");
+        }
+
+        const data = await response.json();
+
+        if (data.result && data.result.response) {
+            loading.textContent = data.result.response;
+        } else {
+            loading.textContent = "پاسخ معتبری دریافت نشد.";
+        }
+
+    } catch (error) {
+
+        loading.textContent = "ارتباط با هوش مصنوعی برقرار نشد. دوباره تلاش کن.";
+
+    }
+
+    send.disabled = false;
+    input.focus();
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+</script>
+
+</body>
+</html>
