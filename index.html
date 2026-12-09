@@ -3,9 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI CHAT</title><style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -105,7 +103,7 @@ button:disabled {
 </header><div class="chat"><div id="messages">
     <div class="message ai">
         سلام! 👋
-        من آماده گفت‌وگو با تو هستم.
+        آماده گفت‌وگو با تو هستم.
     </div>
 </div>
 
@@ -128,10 +126,8 @@ function addMessage(text, type) {
     const div = document.createElement("div");
     div.className = "message " + type;
     div.textContent = text;
-
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
-
     return div;
 }
 
@@ -142,7 +138,6 @@ async function sendMessage() {
     if (!message || send.disabled) return;
 
     addMessage(message, "user");
-
     input.value = "";
     send.disabled = true;
 
@@ -161,11 +156,21 @@ async function sendMessage() {
             })
         });
 
-        const data = await response.json();
+        const raw = await response.text();
+
+        console.log("SERVER RESPONSE:", raw);
+
+        let data;
+
+        try {
+            data = JSON.parse(raw);
+        } catch (e) {
+            throw new Error("پاسخ سرور JSON معتبر نیست: " + raw.slice(0, 300));
+        }
 
         if (!response.ok || !data.success || !data.reply) {
             throw new Error(
-                data.error || data.reply || "پاسخ معتبری دریافت نشد."
+                data.error || data.reply || "پاسخ معتبر دریافت نشد."
             );
         }
 
@@ -184,11 +189,12 @@ async function sendMessage() {
 
         loading.textContent = "خطا: " + error.message;
 
+    } finally {
+
+        send.disabled = false;
+        input.focus();
+
     }
-
-    send.disabled = false;
-    input.focus();
-
 }
 
 input.addEventListener("keydown", function(event) {
