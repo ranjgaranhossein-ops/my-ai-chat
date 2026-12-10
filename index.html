@@ -6,6 +6,31 @@
 <meta name="theme-color" content="#111827">
 <title>ZERO AI</title>
 
+<!-- MathJax: نمایش فرمول‌های ریاضی -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)'], ['$', '$']],
+    displayMath: [['\\[', '\\]'], ['$$', '$$']],
+    processEscapes: true,
+    packages: {'[+]': ['ams']}
+  },
+  options: {
+    skipHtmlTags: ['script','noscript','style','textarea','pre','code']
+  },
+  chtml: {
+    scale: 1.05,
+    displayAlign: 'center',
+    displayIndent: '0',
+    matchFontHeight: false
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 <style>
 :root{
   --accent:#8b5cf6;
@@ -342,12 +367,56 @@ button{cursor:pointer}
   color:white;
 }
 
+/* اصلاح بندبندی و نمایش ریاضی */
+
 .message-content{
   min-width:0;
   flex:1;
-  line-height:2;
+  line-height:2.05;
   font-size:14px;
   overflow-wrap:anywhere;
+  word-break:normal;
+}
+
+.message-content p{
+  margin:0 0 16px;
+  line-height:2.05;
+}
+
+.message-content p:last-child{
+  margin-bottom:0;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3,
+.message-content h4{
+  margin:22px 0 12px;
+  line-height:1.8;
+}
+
+.message-content h1{font-size:21px}
+.message-content h2{font-size:19px}
+.message-content h3{font-size:17px}
+.message-content h4{font-size:15px}
+
+.message-content ul,
+.message-content ol{
+  padding-inline-start:1.8em;
+  margin:10px 0 18px;
+}
+
+.message-content li{
+  margin:6px 0;
+  line-height:2;
+}
+
+.message-content blockquote{
+  margin:12px 0;
+  padding:8px 14px;
+  border-inline-start:3px solid var(--accent);
+  background:var(--panel2);
+  border-radius:8px;
 }
 
 .message.user .message-content{
@@ -392,6 +461,7 @@ button{cursor:pointer}
   padding:15px;
   border-radius:10px;
   font-family:monospace;
+  margin:14px 0;
 }
 
 .message-content code{
@@ -399,6 +469,30 @@ button{cursor:pointer}
   padding:2px 5px;
   border-radius:5px;
   font-family:monospace;
+}
+
+.message-content pre code{
+  background:transparent;
+  padding:0;
+  border-radius:0;
+}
+
+/* MathJax */
+
+.message-content .mjx-container{
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  max-width:100%!important;
+}
+
+.message-content .mjx-container[display="true"]{
+  display:block!important;
+  max-width:100%;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  margin:18px auto!important;
+  padding:12px 8px;
+  text-align:center!important;
 }
 
 /* COMPOSER */
@@ -1179,19 +1273,209 @@ function escapeHTML(str){
   })[ch]);
 }
 
+/*
+  فرمت‌بندی پیام:
+  - محافظت از کدها و فرمول‌ها
+  - ساخت پاراگراف‌های جدا
+  - پشتیبانی از تیترها و فهرست‌ها
+  - پشتیبانی از نقل‌قول
+*/
+
 function formatMessage(text){
   let safe=escapeHTML(text);
+  const tokens=[];
 
-  safe=safe.replace(/```([\s\S]*?)```/g,(match,code)=>
-    "<pre><code>"+code.trim()+"</code></pre>"
-  );
+  function saveToken(value,type="inline"){
+    const id=tokens.length;
+    tokens.push({value,type});
+    return `ZEROMARKTOKEN${id}END`;
+  }
 
-  safe=safe.replace(/`([^`]+)`/g,"<code>$1</code>");
-  safe=safe.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
-  safe=safe.replace(/\*(.*?)\*/g,"<em>$1</em>");
-  safe=safe.replace(/\n/g,"<br>");
+  // محافظت از بلوک‌های کد
+  safe=safe.replace(/```([\s\S]*?)```/g,(match,code)=>{
+    return saveToken(
+      "<pre><code>"+code.trim()+"</code></pre>",
+      "block"
+    );
+  });
 
-  return safe;
+  // محافظت از فرمول‌های ریاضی چندخطی
+  safe=safe.replace(/\$\$[\s\S]+?\$\$/g,match=>{
+    return saveToken(match,"block");
+  });
+
+  safe=safe.replace(/\\\[[\s\S]+?\\\]/g,match=>{
+    return saveToken(match,"block");
+  });
+
+  // محافظت از فرمول‌های ریاضی داخل متن
+  safe=safe.replace(/\\\([\s\S]+?\\\)/g,match=>{
+    return saveToken(match,"inline");
+  });
+
+  safe=safe.replace(/(^|[^\\])\$([^\n$]+)\$/g,(match,before,formula)=>{
+    return before+saveToken("$"+formula+"$","inline");
+  });
+
+  // محافظت از کدهای کوتاه
+  safe=safe.replace(/`([^`]+)`/g,(match,code)=>{
+    return saveToken("<code>"+code+"</code>","inline");
+  });
+
+  // تبدیل خطوط به بلوک‌های مرتب
+  const lines=safe.split(/\r?\n/);
+  const output=[];
+  let paragraph=[];
+  let listType=null;
+  let listItems=[];
+
+  function formatInline(value){
+    return value
+      .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g,"<em>$1</em>");
+  }
+
+  function flushParagraph(){
+    if(paragraph.length){
+      output.push(
+        "<p>"+formatInline(paragraph.join("<br>"))+"</p>"
+      );
+      paragraph=[];
+    }
+  }
+
+  function flushList(){
+    if(!listType || !listItems.length){
+      listType=null;
+      listItems=[];
+      return;
+    }
+
+    const tag=listType;
+    output.push(
+      "<"+tag+">"+
+      listItems.map(item=>"<li>"+formatInline(item)+"</li>").join("")+
+      "</"+tag+">"
+    );
+
+    listType=null;
+    listItems=[];
+  }
+
+  function flushAll(){
+    flushParagraph();
+    flushList();
+  }
+
+  function isBlockToken(line){
+    const match=line.match(/^ZEROMARKTOKEN(\d+)END$/);
+    if(!match)return false;
+
+    const token=tokens[Number(match[1])];
+    return token && token.type==="block";
+  }
+
+  for(const rawLine of lines){
+    const line=rawLine.trim();
+
+    if(!line){
+      flushAll();
+      continue;
+    }
+
+    // بلوک‌های کد و فرمول‌های مستقل
+    if(isBlockToken(line)){
+      flushAll();
+      const id=Number(line.match(/^ZEROMARKTOKEN(\d+)END$/)[1]);
+      output.push(`ZEROMARKTOKEN${id}END`);
+      continue;
+    }
+
+    // تیترها
+    const heading=line.match(/^(#{1,4})\s+(.+)$/);
+    if(heading){
+      flushAll();
+      const level=heading[1].length;
+      output.push(
+        `<h${level}>${formatInline(heading[2])}</h${level}>`
+      );
+      continue;
+    }
+
+    // فهرست شماره‌دار
+    const ordered=line.match(/^\d+[.)]\s+(.+)$/);
+
+    if(ordered){
+      flushParagraph();
+
+      if(listType!=="ol"){
+        flushList();
+        listType="ol";
+      }
+
+      listItems.push(ordered[1]);
+      continue;
+    }
+
+    // فهرست معمولی
+    const unordered=line.match(/^[-*•]\s+(.+)$/);
+
+    if(unordered){
+      flushParagraph();
+
+      if(listType!=="ul"){
+        flushList();
+        listType="ul";
+      }
+
+      listItems.push(unordered[1]);
+      continue;
+    }
+
+    // نقل‌قول
+    const quote=line.match(/^&gt;\s?(.+)$/);
+
+    if(quote){
+      flushAll();
+      output.push(
+        "<blockquote><p>"+formatInline(quote[1])+"</p></blockquote>"
+      );
+      continue;
+    }
+
+    // متن عادی
+    flushList();
+    paragraph.push(line);
+  }
+
+  flushAll();
+
+  let result=output.join("");
+
+  // بازگرداندن کدها و فرمول‌ها
+  result=result.replace(/ZEROMARKTOKEN(\d+)END/g,(match,id)=>{
+    return tokens[Number(id)]?.value || "";
+  });
+
+  return result;
+}
+
+/* اجرای MathJax روی پیام */
+
+async function renderMath(element){
+  try{
+    if(!window.MathJax)return;
+
+    if(window.MathJax.startup?.promise){
+      await window.MathJax.startup.promise;
+    }
+
+    if(window.MathJax.typesetPromise){
+      await window.MathJax.typesetPromise([element]);
+    }
+  }catch(error){
+    console.warn("MathJax rendering error:",error);
+  }
 }
 
 function renderMessages(){
@@ -1237,6 +1521,7 @@ function renderMessages(){
     content.innerHTML=formatMessage(msg.content);
 
     row.append(avatar,content);
+    box.appendChild(row);
 
     if(msg.role==="assistant"){
       const actions=document.createElement("div");
@@ -1258,7 +1543,8 @@ function renderMessages(){
       content.appendChild(actions);
     }
 
-    box.appendChild(row);
+    // اجرای فرمول‌ها بعد از قرار گرفتن پیام در صفحه
+    renderMath(content);
   });
 
   $("chatArea").scrollTop=$("chatArea").scrollHeight;
@@ -1473,4 +1759,4 @@ renderChatList();
 renderMessages();
 </script>
 </body>
-</html>
+                                               </html>
