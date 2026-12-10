@@ -1,435 +1,326 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-
+<!DOCTYPE html><html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>ZERO AI</title>
-
-<style>
-
-* {
-  box-sizing: border-box;
+<title>ZERO AI</title><style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#10131c;color:white;
+font-family:Tahoma,sans-serif;
+height:100vh;display:flex;overflow:hidden
 }
-
-body {
-  margin: 0;
-  background: #10131c;
-  color: white;
-  font-family: Tahoma, sans-serif;
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
+.sidebar{
+width:260px;background:#171b27;padding:15px;
+overflow-y:auto;flex-shrink:0
 }
-
-.sidebar {
-  width: 240px;
-  background: #171b27;
-  padding: 15px;
-  overflow-y: auto;
+.logo{font-size:25px;color:#7c9cff;font-weight:bold;margin-bottom:25px}
+button{cursor:pointer;border:0;border-radius:9px;color:white}
+.newchat{width:100%;padding:12px;background:#40578a;margin-bottom:12px}
+.delete-all{width:100%;padding:10px;background:#743d49;margin-bottom:15px}
+.chat-row{display:flex;gap:5px;margin-bottom:8px}
+.chat-open{
+flex:1;background:#252d3e;padding:12px;
+text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #7c9cff;
-  margin-bottom: 25px;
+.chat-delete{background:#713c49;padding:10px}
+.chat-row.active .chat-open{background:#40578a}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.header{padding:18px;text-align:center;background:#171b27;font-size:21px;font-weight:bold}
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.message{max-width:85%;padding:13px;border-radius:13px;line-height:1.9;overflow-wrap:anywhere}
+.user{align-self:flex-start;background:#30466d}
+.bot{align-self:flex-end;background:#252c3b}
+.message img{display:block;width:100%;max-width:450px;border-radius:12px;margin-top:10px}
+.download{display:inline-block;margin-top:10px;padding:8px 14px;background:#536fe8;color:white;text-decoration:none;border-radius:8px}
+.input-area{display:flex;gap:10px;padding:15px;background:#171b27}
+input{flex:1;min-width:0;padding:14px;border:0;outline:0;border-radius:10px;background:#252d3e;color:white;font-size:15px}
+.send{padding:12px 20px;background:#536fe8}
+.send:disabled{opacity:.5}
+.empty{text-align:center;color:#aaa;margin:auto}
+@media(max-width:600px){
+.sidebar{width:105px;padding:8px}
+.logo{font-size:16px}
+.chat-open{font-size:10px;padding:8px}
+.chat-delete{padding:7px;font-size:11px}
+.newchat,.delete-all{font-size:10px;padding:9px 3px}
+.messages{padding:10px}
+.message{max-width:95%}
 }
-
-.newchat {
-  width: 100%;
-  padding: 12px;
-  background: #303b59;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.chat-item {
-  padding: 12px;
-  margin-top: 10px;
-  background: #222939;
-  border-radius: 9px;
-  cursor: pointer;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.header {
-  padding: 18px;
-  background: #171b27;
-  text-align: center;
-  font-size: 21px;
-  font-weight: bold;
-}
-
-.messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.message {
-  max-width: 85%;
-  padding: 13px;
-  border-radius: 13px;
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  align-self: flex-start;
-  background: #30466d;
-}
-
-.bot {
-  align-self: flex-end;
-  background: #252c3b;
-}
-
-.message img {
-  display: block;
-  width: 100%;
-  max-width: 450px;
-  border-radius: 12px;
-  margin-top: 10px;
-}
-
-.download {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 9px 15px;
-  background: #536fe8;
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
-}
-
-.input-area {
-  display: flex;
-  gap: 10px;
-  padding: 15px;
-  background: #171b27;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  border: none;
-  outline: none;
-  border-radius: 10px;
-  background: #252d3e;
-  color: white;
-  font-size: 15px;
-}
-
-.send {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 10px;
-  background: #536fe8;
-  color: white;
-  cursor: pointer;
-  font-size: 15px;
-}
-
-.send:disabled {
-  opacity: 0.5;
-}
-
-@media(max-width:650px) {
-
-  .sidebar {
-    width: 85px;
-    padding: 8px;
-  }
-
-  .logo {
-    font-size: 17px;
-  }
-
-  .newchat {
-    font-size: 11px;
-    padding: 9px 3px;
-  }
-
-  .chat-item {
-    font-size: 10px;
-    padding: 8px 4px;
-  }
-
-  .messages {
-    padding: 10px;
-  }
-
-  .message {
-    max-width: 95%;
-  }
-
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="sidebar">
-
-  <div class="logo">ZERO AI</div>
-
-  <button class="newchat" onclick="newChat()">
-    + گفتگوی جدید
-  </button>
-
-  <div id="chatList"></div>
-
+</style></head><body><aside class="sidebar">
+<div class="logo">ZERO AI</div>
+<button class="newchat" onclick="newChat()">+ گفتگوی جدید</button>
+<button class="delete-all" onclick="deleteAllChats()">حذف همه گفتگوها</button>
+<div id="chatList"></div>
+</aside><main class="main">
+<div class="header">ZERO AI</div><div class="messages" id="messages">
+<div class="message bot">سلام! من زیرو هستم. چطور می‌تونم کمکت کنم؟</div>
+</div><div class="input-area">
+<input id="input" placeholder="پیامت رو بنویس..."
+onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="send" id="sendButton" onclick="sendMessage()">ارسال</button>
 </div>
+</main><script>
+const API="https://my-ai-brain.ranjgaranhossein.workers.dev/";
 
-<div class="main">
+const STORAGE_KEY="zero_ai_chats_v2";
 
-  <div class="header">
-    ZERO AI
-  </div>
+let chats=[];
+let currentChat=null;
+let history=[];
+let busy=false;
 
-  <div class="messages" id="messages">
+const messages=document.getElementById("messages");
+const input=document.getElementById("input");
+const sendButton=document.getElementById("sendButton");
 
-    <div class="message bot">
-      سلام! من زیرو هستم.
-      چطور می‌تونم کمکت کنم؟
-    </div>
+function loadChats(){
+try{
+chats=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+if(!Array.isArray(chats))chats=[];
+}catch(e){chats=[]}
+}
 
-  </div>
+function saveChats(){
+localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+renderChats();
+}
 
-  <div class="input-area">
+function newChat(){
+if(busy)return;
+currentChat=null;
+history=[];
+messages.innerHTML='<div class="message bot">سلام! من زیرو هستم. چطور می‌تونم کمکت کنم؟</div>';
+renderChats();
+input.focus();
+}
 
-    <input
-      id="input"
-      placeholder="پیامت رو بنویس..."
-      onkeydown="if(event.key==='Enter') sendMessage()"
-    >
+function renderChats(){
+const list=document.getElementById("chatList");
+list.innerHTML="";
 
-    <button class="send" id="sendButton"
-      onclick="sendMessage()">
-      ارسال
-    </button>
+chats.forEach(chat=>{
+const row=document.createElement("div");
+row.className="chat-row"+(chat.id===currentChat?" active":"");
 
-  </div>
+const open=document.createElement("button");
+open.className="chat-open";
+open.textContent=chat.title||"گفتگوی جدید";
+open.onclick=()=>openChat(chat.id);
 
-</div>
+const del=document.createElement("button");
+del.className="chat-delete";
+del.textContent="🗑️";
+del.title="حذف گفتگو";
+del.onclick=()=>deleteChat(chat.id);
 
-<script>
+row.appendChild(open);
+row.appendChild(del);
+list.appendChild(row);
+});
+}
 
-const API =
-"https://my-ai-brain.ranjgaranhossein.workers.dev/";
+function addMessage(type,text,image=null){
+const div=document.createElement("div");
+div.className="message "+type;
 
-let history = [];
+const content=document.createElement("div");
+content.textContent=text;
+div.appendChild(content);
 
-let chats = JSON.parse(
-  localStorage.getItem("zero_ai_chats") || "[]"
+if(image){
+const img=document.createElement("img");
+img.src=image;
+img.alt="تصویر ساخته‌شده";
+div.appendChild(img);
+
+const link=document.createElement("a");
+link.href=image;
+link.download="ZERO-AI-image.jpg";
+link.className="download";
+link.textContent="دانلود تصویر";
+div.appendChild(link);
+}
+
+messages.appendChild(div);
+messages.scrollTop=messages.scrollHeight;
+}
+
+function openChat(id){
+if(busy)return;
+
+const chat=chats.find(c=>c.id===id);
+if(!chat)return;
+
+currentChat=id;
+history=chat.messages.filter(m=>
+m&&["user","assistant"].includes(m.role)
+).map(m=>({role:m.role,content:m.content}));
+
+messages.innerHTML="";
+
+if(chat.messages.length===0){
+addMessage("bot","این گفتگو هنوز پیامی ندارد.");
+}else{
+chat.messages.forEach(m=>{
+addMessage(
+m.role==="user"?"user":"bot",
+m.content,
+m.image||null
 );
-
-let currentChat = null;
-
-const messages = document.getElementById("messages");
-const input = document.getElementById("input");
-const sendButton = document.getElementById("sendButton");
-
-function saveChats() {
-  localStorage.setItem(
-    "zero_ai_chats",
-    JSON.stringify(chats)
-  );
+});
 }
 
-function renderChats() {
-
-  const list = document.getElementById("chatList");
-
-  list.innerHTML = "";
-
-  chats.forEach(chat => {
-
-    const div = document.createElement("div");
-
-    div.className = "chat-item";
-    div.textContent = chat.title;
-
-    div.onclick = () => openChat(chat.id);
-
-    list.appendChild(div);
-
-  });
-
+renderChats();
 }
 
-function newChat() {
+function deleteChat(id){
+if(busy)return;
 
-  currentChat = Date.now();
+if(!confirm("این گفتگو حذف شود؟"))return;
 
-  history = [];
+chats=chats.filter(c=>c.id!==id);
 
-  messages.innerHTML = `
-    <div class="message bot">
-      سلام! من زیرو هستم.
-      چطور می‌تونم کمکت کنم؟
-    </div>
-  `;
-
-  chats.unshift({
-    id: currentChat,
-    title: "گفتگوی جدید",
-    messages: []
-  });
-
-  saveChats();
-  renderChats();
-
+if(currentChat===id){
+currentChat=null;
+history=[];
+messages.innerHTML='<div class="message bot">گفتگوی حذف‌شده دیگر در دسترس نیست. یک گفتگوی جدید شروع کن.</div>';
 }
 
-function openChat(id) {
-
-  const chat = chats.find(c => c.id === id);
-
-  if (!chat) return;
-
-  currentChat = id;
-
-  history = [...chat.messages];
-
-  messages.innerHTML = "";
-
-  chat.messages.forEach(item => {
-
-    addMessage(
-      item.role === "user" ? "user" : "bot",
-      item.content,
-      item.image
-    );
-
-  });
-
+saveChats();
 }
 
-function saveMessage(role, content, image = null) {
+function deleteAllChats(){
+if(busy)return;
 
-  if (!currentChat) {
+if(chats.length===0)return;
 
-    currentChat = Date.now();
+if(!confirm("همه گفتگوها برای همیشه حذف شوند؟"))return;
 
-    chats.unshift({
-      id: currentChat,
-      title: content.slice(0, 30),
-      messages: []
-    });
+chats=[];
+currentChat=null;
+history=[];
 
-  }
+messages.innerHTML='<div class="message bot">همه گفتگوها حذف شدند. می‌تونی گفتگوی جدیدی شروع کنی.</div>';
 
-  const chat = chats.find(c => c.id === currentChat);
-
-  if (!chat) return;
-
-  chat.messages.push({
-    role,
-    content,
-    image
-  });
-
-  if (chat.title === "گفتگوی جدید") {
-    chat.title = content.slice(0, 30);
-  }
-
-  saveChats();
-  renderChats();
-
+saveChats();
 }
 
-function addMessage(type, text, image = null) {
+function ensureChat(text){
+if(currentChat){
+const existing=chats.find(c=>c.id===currentChat);
+if(existing)return existing;
+}
 
-  const div = document.createElement("div");
+const chat={
+id:Date.now(),
+title:text.slice(0,35)||"گفتگوی جدید",
+messages:[]
+};
 
-  div.className = "message " + type;
+chats.unshift(chat);
+currentChat=chat.id;
+return chat;
+}
 
-  const content = document.createElement("div");
-  content.textContent = text;
+function storeMessage(role,content,image=null){
+const chat=ensureChat(content);
 
-  div.appendChild(content);
+chat.messages.push({
+role,
+content,
+image
+});
 
-  if (image) {
+if(chat.messages.length===1&&role==="user"){
+chat.title=content.slice(0,35);
+}
 
-    const img = document.createElement("img");
+saveChats();
+}
 
-    img.src = image;
-    img.alt = "ZERO AI generated image";
+function isImageRequest(text){
+return /(عکس|تصویر|نقاشی|پوستر|والپیپر)/.test(text)&&
+/(بساز|ایجاد کن|تولید کن|طراحی کن|بکش|درست کن)/.test(text);
+}
 
-    div.appendChild(img);
+async function sendMessage(){
 
-    const download = document.createElement("a");
+const text=input.value.trim();
 
-    download.href = image;
-    download.download = "ZERO-AI-image.jpg";
-    download.className = "download";
-    download.textContent = "دانلود تصویر";
+if(!text||busy)return;
 
-    div.appendChild(download);
+input.value="";
+busy=true;
+sendButton.disabled=true;
 
-  }
+addMessage("user",text);
+storeMessage("user",text);
 
-  messages.appendChild(div);
+history.push({role:"user",content:text});
 
-  messages.scrollTop = messages.scrollHeight;
+const loading=document.createElement("div");
+loading.className="message bot";
+loading.textContent=isImageRequest(text)
+?"در حال ساخت تصویر... 🎨"
+:"در حال فکر کردن...";
+messages.appendChild(loading);
+
+try{
+
+const imageRequest=isImageRequest(text);
+
+const response=await fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+action:imageRequest?"generate_image":"chat",
+message:text,
+prompt:text,
+history:history.slice(-16),
+language:"fa"
+})
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.reply||data.error||"خطا در ارتباط");
+}
+
+loading.remove();
+
+const reply=data.reply||"پاسخی دریافت نشد.";
+
+if(data.type==="image"&&data.image){
+
+addMessage("bot",reply,data.image);
+storeMessage("assistant",reply,data.image);
+
+}else{
+
+addMessage("bot",reply);
+storeMessage("assistant",reply);
 
 }
 
-function isImageRequest(text) {
+history.push({role:"assistant",content:reply});
 
-  const action = /(بساز|ایجاد کن|تولید کن|طراحی کن|بکش|درست کن)/;
+}catch(error){
 
-  const subject = /(عکس|تصویر|نقاشی|پوستر|والپیپر|تصویری)/;
+loading.remove();
+addMessage("bot","خطا: "+error.message);
 
-  return action.test(text) && subject.test(text);
+}finally{
+
+busy=false;
+sendButton.disabled=false;
+input.focus();
 
 }
 
-async function sendMessage() {
+}
 
-  const text = input.value.trim();
-
-  if (!text || sendButton.disabled) return;
-
-  input.value = "";
-
-  addMessage("user", text);
-
-  saveMessage("user", text);
-
-  history.push({
-    role: "user",
-    content: text
-  });
-
-  sendButton.disabled = true;
-
-  const loading = document.createElement("div");
-
-  loading.className = "message bot";
-  loading.textContent = isImageRequest(text)
-    ? "در حال ساخت تصویر... لطفاً صبر کن 🎨"
-    : "در حال فکر کردن...";
-
-  messages.appendChild(loading);
-
-  messages.scrollTop = messages.scroll
+loadChats();
+renderChats();
+</script></body>
+</html>
