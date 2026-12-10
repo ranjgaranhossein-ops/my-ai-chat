@@ -2,26 +2,40 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
 <title>ZERO AI</title>
 
-<!-- تنظیمات ریاضی -->
+<!-- MATHJAX -->
 <script>
 window.MathJax = {
   tex: {
-    inlineMath: [['\\(', '\\)'], ['$', '$']],
-    displayMath: [['\\[', '\\]'], ['$$', '$$']],
+    inlineMath: [
+      ['\\(', '\\)'],
+      ['$', '$']
+    ],
+    displayMath: [
+      ['\\[', '\\]'],
+      ['$$', '$$']
+    ],
     processEscapes: true,
     packages: {'[+]': ['ams']}
   },
   options: {
-    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    skipHtmlTags: [
+      'script',
+      'noscript',
+      'style',
+      'textarea',
+      'pre',
+      'code'
+    ]
   },
   chtml: {
-    scale: 1,
+    scale: 1.1,
     displayAlign: 'center',
-    displayIndent: '0'
+    displayIndent: '0',
+    matchFontHeight: false
   },
   startup: {
     typeset: false
@@ -82,6 +96,7 @@ button,input,textarea,select {
 
 button {
   cursor:pointer;
+  touch-action:manipulation;
 }
 
 button:focus-visible,
@@ -212,9 +227,9 @@ select:focus-visible {
 }
 
 .chat-menu-btn {
-  width:45px;
-  height:45px;
-  min-width:45px;
+  width:48px;
+  height:48px;
+  min-width:48px;
   border:0;
   border-radius:10px;
   background:transparent;
@@ -232,7 +247,7 @@ select:focus-visible {
   left:5px;
   top:49px;
   z-index:100;
-  width:175px;
+  width:180px;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:13px;
@@ -244,7 +259,7 @@ select:focus-visible {
   display:block;
   width:100%;
   border:0;
-  padding:14px 10px;
+  padding:15px 10px;
   background:transparent;
   color:var(--text);
   text-align:right;
@@ -651,7 +666,7 @@ select:focus-visible {
 
 .message-content {
   font-size:15px;
-  line-height:2;
+  line-height:2.1;
   overflow-wrap:anywhere;
   max-width:100%;
   white-space:pre-wrap;
@@ -676,11 +691,11 @@ select:focus-visible {
 .message-content h4 {
   color:var(--accent) !important;
   border-right:4px solid var(--accent);
-  padding-right:11px;
+  padding:9px 12px;
   line-height:1.7;
   margin:20px 0 12px;
-  background:rgba(var(--accent-rgb),.07);
-  border-radius:7px;
+  background:rgba(var(--accent-rgb),.09);
+  border-radius:8px;
 }
 
 .message-content h1 {font-size:22px}
@@ -697,12 +712,14 @@ select:focus-visible {
 }
 
 .message-content .important-highlight {
+  display:inline-block;
   color:var(--accent) !important;
   background:rgba(var(--accent-rgb),.13);
-  border:1px solid rgba(var(--accent-rgb),.20);
+  border:1px solid rgba(var(--accent-rgb),.22);
   border-radius:7px;
-  padding:3px 6px;
+  padding:3px 7px;
   font-weight:900;
+  margin:2px 0;
 }
 
 .message-content a {
@@ -761,34 +778,37 @@ select:focus-visible {
 
 .message-content .mjx-container {
   direction:ltr !important;
-  text-align:center !important;
-  max-width:100%;
-  overflow-x:auto;
-  overflow-y:hidden;
-  unicode-bidi:isolate;
+  unicode-bidi:isolate !important;
+  max-width:100% !important;
+  color:var(--text) !important;
 }
 
 .message-content .mjx-container[display="true"] {
   display:block !important;
-  margin:18px auto !important;
-  padding:12px 8px;
+  width:100%;
+  margin:20px auto !important;
+  padding:18px 12px !important;
+  text-align:center !important;
   background:rgba(var(--accent-rgb),.07);
-  border:1px solid rgba(var(--accent-rgb),.15);
-  border-radius:12px;
+  border:1px solid rgba(var(--accent-rgb),.20);
+  border-radius:14px;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
 }
 
 .message-content .mjx-container:not([display="true"]) {
   display:inline-block !important;
-  margin:0 3px;
-  vertical-align:middle;
+  margin:0 3px !important;
+  vertical-align:middle !important;
+  max-width:100%;
 }
 
-.message-content .mjx-container mjx-math {
-  color:var(--text);
+.message-content mjx-math {
+  color:var(--text) !important;
 }
 
-.message-content .mjx-container mjx-merror {
-  color:#ef4444;
+.message-content mjx-merror {
+  color:#ef4444 !important;
 }
 
 .typing {
@@ -829,6 +849,7 @@ select:focus-visible {
 
 .composer {
   max-width:850px;
+  width:100%;
   margin:auto;
   background:var(--panel);
   border:1px solid var(--border);
@@ -838,6 +859,7 @@ select:focus-visible {
   align-items:flex-end;
   padding:9px;
   gap:8px;
+  position:relative;
 }
 
 .composer:focus-within {
@@ -846,7 +868,8 @@ select:focus-visible {
 }
 
 .composer textarea {
-  flex:1;
+  flex:1 1 auto;
+  width:100%;
   min-width:0;
   resize:none;
   min-height:45px;
@@ -857,24 +880,35 @@ select:focus-visible {
   color:var(--text);
   padding:12px 9px;
   line-height:1.7;
-  font-size:15px;
+  font-size:16px;
 }
 
 .send-btn,
 .stop-btn {
-  width:47px;
-  height:47px;
-  min-width:47px;
+  width:50px;
+  height:50px;
+  min-width:50px;
   flex-shrink:0;
   border:0;
   border-radius:14px;
   color:white;
   font-size:21px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  z-index:5;
+  touch-action:manipulation;
 }
 
 .send-btn {
   background:var(--accent-gradient);
   box-shadow:0 4px 15px rgba(var(--accent-rgb),.25);
+}
+
+.send-btn:disabled {
+  opacity:.5;
+  cursor:not-allowed;
 }
 
 .stop-btn {
@@ -1109,8 +1143,8 @@ select:focus-visible {
   <div class="composer-area">
     <div class="composer">
       <textarea id="messageInput" placeholder="پیامت رو اینجا بنویس..." rows="1"></textarea>
-      <button class="send-btn" id="sendBtn">➤</button>
-      <button class="stop-btn" id="stopBtn">■</button>
+      <button type="button" class="send-btn" id="sendBtn" aria-label="ارسال پیام">➤</button>
+      <button type="button" class="stop-btn" id="stopBtn" aria-label="توقف پاسخ">■</button>
     </div>
 
     <div class="disclaimer">
@@ -1124,10 +1158,14 @@ select:focus-visible {
 <script>
 "use strict";
 
-/* اتصال به Worker قبلی */
+/* اتصال به Worker */
+
 const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
 
+const $ = id => document.getElementById(id);
+
 /* رنگ‌ها */
+
 const COLORS = [
   ["purple","بنفش نئونی","#A855F7"],
   ["blue","آبی الکتریکی","#2563EB"],
@@ -1140,6 +1178,7 @@ const COLORS = [
 ];
 
 /* زبان‌ها */
+
 const translations = {
   fa:{
     newChat:"＋ گفت‌وگوی جدید",
@@ -1313,8 +1352,6 @@ const translations = {
   }
 };
 
-const $ = id => document.getElementById(id);
-
 let language = localStorage.getItem("zero_language") || "fa";
 let theme = localStorage.getItem("zero_theme") || "light";
 let accent = localStorage.getItem("zero_accent") || "purple";
@@ -1342,7 +1379,7 @@ function escapeHTML(value){
   })[ch]);
 }
 
-/* ذخیره گفت‌وگوها */
+/* ذخیره */
 
 function saveChats(){
   try{
@@ -1381,6 +1418,7 @@ function currentChat(){
 /* رنگ */
 
 function applyAccent(){
+
   let selected = COLORS.find(color => color[0] === accent);
 
   if(!selected && /^#[0-9a-fA-F]{6}$/.test(accent)){
@@ -1425,10 +1463,12 @@ function applyAccent(){
 }
 
 function renderPalette(){
+
   const palette = $("palette");
   palette.innerHTML = "";
 
   COLORS.forEach(color=>{
+
     const button = document.createElement("button");
 
     button.type = "button";
@@ -1444,6 +1484,7 @@ function renderPalette(){
     });
 
     palette.appendChild(button);
+
   });
 
   $("paletteCount").textContent = COLORS.length + " رنگ";
@@ -1459,6 +1500,7 @@ function renderPalette(){
 /* تم */
 
 function applyTheme(){
+
   document.body.classList.toggle("dark",theme === "dark");
 
   $("topThemeBtn").textContent =
@@ -1468,19 +1510,25 @@ function applyTheme(){
 }
 
 function toggleTheme(){
+
   theme = theme === "dark" ? "light" : "dark";
+
   applyTheme();
 }
 
 /* زبان */
 
 function changeLanguage(value){
+
   language = value;
+
   localStorage.setItem("zero_language",language);
+
   applyLanguage();
 }
 
 function applyLanguage(){
+
   const rtl = ["fa","ar"].includes(language);
 
   document.documentElement.lang = language;
@@ -1499,18 +1547,21 @@ function applyLanguage(){
 /* منوی کناری */
 
 function openSidebar(){
+
   $("sidebar").classList.add("open");
   $("overlay").classList.add("show");
 }
 
 function closeSidebar(){
+
   $("sidebar").classList.remove("open");
   $("overlay").classList.remove("show");
 }
 
-/* گفت‌وگوها */
+/* گفتگوها */
 
 function createChat(){
+
   if(generating) return;
 
   const chat = {
@@ -1521,6 +1572,7 @@ function createChat(){
   };
 
   chats.unshift(chat);
+
   currentChatId = chat.id;
 
   saveChats();
@@ -1532,16 +1584,19 @@ function createChat(){
 }
 
 function openChat(id){
+
   if(generating) return;
 
   currentChatId = id;
 
   renderChatList();
   renderMessages();
+
   closeSidebar();
 }
 
 function renameChat(chat){
+
   const name = prompt(
     "نام جدید گفت‌وگو را وارد کن:",
     chat.title
@@ -1556,6 +1611,7 @@ function renameChat(chat){
 }
 
 function deleteChat(chat){
+
   if(!confirm(t("confirmDelete"))) return;
 
   chats = chats.filter(item => item.id !== chat.id);
@@ -1570,10 +1626,13 @@ function deleteChat(chat){
 }
 
 function renderChatList(){
+
   const list = $("chatList");
+
   list.innerHTML = "";
 
   chats.forEach(chat=>{
+
     const item = document.createElement("div");
 
     item.className =
@@ -1582,77 +1641,109 @@ function renderChatList(){
 
     const open = document.createElement("button");
 
+    open.type = "button";
     open.className = "chat-open";
     open.textContent = chat.title || "گفت‌وگو";
     open.onclick = () => openChat(chat.id);
 
     const menuButton = document.createElement("button");
 
+    menuButton.type = "button";
     menuButton.className = "chat-menu-btn";
     menuButton.textContent = "⋮";
+
     menuButton.setAttribute(
       "aria-label",
       "گزینه‌های گفت‌وگو"
     );
 
     item.append(open,menuButton);
+
     list.appendChild(item);
 
     menuButton.onclick = event=>{
+
       event.stopPropagation();
 
       document.querySelectorAll(".chat-menu")
         .forEach(menu => menu.remove());
 
       const menu = document.createElement("div");
+
       menu.className = "chat-menu";
 
       const rename = document.createElement("button");
+
+      rename.type = "button";
       rename.textContent = "✏️ " + t("rename");
 
-      rename.onclick = ()=>{
+      rename.onclick = event=>{
+
+        event.stopPropagation();
+
         menu.remove();
+
         renameChat(chat);
+
       };
 
       const del = document.createElement("button");
+
+      del.type = "button";
       del.className = "delete-option";
       del.textContent = "🗑 " + t("delete");
 
-      del.onclick = ()=>{
+      del.onclick = event=>{
+
+        event.stopPropagation();
+
         menu.remove();
+
         deleteChat(chat);
+
       };
 
       menu.append(rename,del);
+
       item.appendChild(menu);
+
     };
+
   });
 }
 
 document.addEventListener("click",event=>{
+
   if(
     !event.target.closest(".chat-menu") &&
     !event.target.closest(".chat-menu-btn")
   ){
+
     document.querySelectorAll(".chat-menu")
       .forEach(menu => menu.remove());
+
   }
+
 });
 
-/* رنگی کردن نکات مهم */
+/* رنگی کردن قسمت‌های مهم */
 
 function highlightImportant(text){
+
   const phrases = [
+    "نکته بسیار مهم",
     "نکته مهم",
     "نکته کلیدی",
     "نکته طلایی",
+    "توجه داشته باشید",
     "توجه",
     "نتیجه نهایی",
     "پاسخ نهایی",
     "جواب نهایی",
+    "نتیجه‌گیری",
     "خلاصه",
     "نتیجه",
+    "فرمول اصلی",
     "فرمول",
     "تعریف",
     "مثال",
@@ -1662,6 +1753,7 @@ function highlightImportant(text){
     "ویژگی‌ها",
     "مزایا",
     "معایب",
+    "نکته",
     "Important",
     "Key point",
     "Final answer",
@@ -1672,16 +1764,23 @@ function highlightImportant(text){
   ];
 
   phrases.forEach(phrase=>{
+
     const escaped = phrase.replace(
       /[.*+?^${}()|[\]\\]/g,
       "\\$&"
     );
 
-    text = text.replace(
-      new RegExp(escaped + "\\s*[:：]?", "gi"),
-      match =>
-        `<span class="important-highlight">${match}</span>`
+    const regex = new RegExp(
+      escaped + "\\s*[:：]?",
+      "gi"
     );
+
+    text = text.replace(regex,match=>
+      '<span class="important-highlight">' +
+      match +
+      '</span>'
+    );
+
   });
 
   return text;
@@ -1690,44 +1789,53 @@ function highlightImportant(text){
 /* قالب‌بندی پیام */
 
 function formatMessage(raw){
+
   let text = escapeHTML(raw);
 
-  const blocks = [];
+  const protectedItems = [];
+
+  function protect(value){
+
+    const token =
+      "ZEROITEM" + protectedItems.length + "END";
+
+    protectedItems.push(value);
+
+    return token;
+  }
+
+  /* محافظت از کد */
 
   text = text.replace(
     /```([\s\S]*?)```/g,
     (match,code)=>{
-      const token = "%%CODEBLOCK" + blocks.length + "%%";
 
-      blocks.push(
+      return protect(
         "<pre><code>" + code + "</code></pre>"
       );
 
-      return token;
     }
   );
 
+  /* محافظت از فرمول‌ها */
+
+  const mathRegex =
+    /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+\$/g;
+
+  text = text.replace(mathRegex,match=>protect(match));
+
+  /* تیترها */
+
+  text = text.replace(/^#### (.+)$/gm,"<h4>$1</h4>");
+  text = text.replace(/^### (.+)$/gm,"<h3>$1</h3>");
+  text = text.replace(/^## (.+)$/gm,"<h2>$1</h2>");
+  text = text.replace(/^# (.+)$/gm,"<h1>$1</h1>");
+
+  /* نکات مهم */
+
   text = highlightImportant(text);
 
-  text = text.replace(
-    /^#### (.+)$/gm,
-    "<h4>$1</h4>"
-  );
-
-  text = text.replace(
-    /^### (.+)$/gm,
-    "<h3>$1</h3>"
-  );
-
-  text = text.replace(
-    /^## (.+)$/gm,
-    "<h2>$1</h2>"
-  );
-
-  text = text.replace(
-    /^# (.+)$/gm,
-    "<h1>$1</h1>"
-  );
+  /* بولد */
 
   text = text.replace(
     /\*\*(.+?)\*\*/g,
@@ -1739,56 +1847,75 @@ function formatMessage(raw){
     "<strong>$1</strong>"
   );
 
+  /* ایتالیک */
+
   text = text.replace(
     /\*([^*\n]+)\*/g,
     "<em>$1</em>"
   );
+
+  /* نقل قول */
 
   text = text.replace(
     /^&gt; (.+)$/gm,
     "<blockquote>$1</blockquote>"
   );
 
-  text = text.replace(
-    /^\s*[-*] (.+)$/gm,
-    "• $1"
-  );
+  /* بازگرداندن فرمول‌ها و کدها */
 
-  blocks.forEach((code,index)=>{
+  protectedItems.forEach((value,index)=>{
+
     text = text.replace(
-      "%%CODEBLOCK" + index + "%%",
-      code
+      "ZEROITEM" + index + "END",
+      () => value
     );
+
   });
 
   return text;
 }
 
-/* اجرای MathJax بعد از نمایش پیام */
+/* پردازش ریاضی */
 
-function typesetMath(element){
-  if(
-    !window.MathJax ||
-    !window.MathJax.typesetPromise
-  ){
-    return;
+async function typesetMath(element){
+
+  try{
+
+    if(!window.MathJax) return;
+
+    if(
+      window.MathJax.startup &&
+      window.MathJax.startup.promise
+    ){
+
+      await window.MathJax.startup.promise;
+
+    }
+
+    if(!window.MathJax.typesetPromise) return;
+
+    await window.MathJax.typesetPromise([element]);
+
+  }catch(error){
+
+    console.warn("MathJax error:",error);
+
   }
 
-  window.MathJax.typesetPromise([element])
-    .catch(error=>{
-      console.warn("MathJax error:",error);
-    });
 }
 
 /* نمایش پیام‌ها */
 
 function renderMessages(){
+
   const box = $("messages");
+
   box.innerHTML = "";
 
   const chat = currentChat();
 
   if(!chat || !chat.messages.length){
+
     const welcome = document.createElement("div");
 
     welcome.className = "welcome";
@@ -1799,6 +1926,7 @@ function renderMessages(){
       <p>${escapeHTML(t("welcomeText"))}</p>
 
       <div class="suggestions">
+
         <button class="suggestion" data-text="یک موضوع جالب علمی برام توضیح بده">
           💡 یک موضوع علمی جالب توضیح بده
         </button>
@@ -1814,6 +1942,7 @@ function renderMessages(){
         <button class="suggestion" data-text="یک نکته جالب و کاربردی بگو">
           🚀 یک نکته کاربردی بگو
         </button>
+
       </div>
     `;
 
@@ -1821,91 +1950,126 @@ function renderMessages(){
 
     welcome.querySelectorAll(".suggestion")
       .forEach(button=>{
-        button.onclick = () =>
+
+        button.onclick = ()=>
           useSuggestion(button.dataset.text);
+
       });
 
     return;
   }
 
   chat.messages.forEach(message=>{
+
     const row = document.createElement("article");
+
     row.className = "message " + message.role;
 
     const avatar = document.createElement("div");
+
     avatar.className = "avatar";
+
     avatar.textContent =
       message.role === "user" ? "ش" : "Z";
 
     const body = document.createElement("div");
+
     body.className = "message-body";
 
     const head = document.createElement("div");
+
     head.className = "message-head";
 
     head.textContent =
       message.role === "user" ? t("you") : t("ai");
 
     const content = document.createElement("div");
+
     content.className = "message-content";
+
     content.innerHTML = formatMessage(message.content);
 
     body.append(head,content);
 
     if(message.role === "assistant"){
+
       const tools = document.createElement("div");
+
       tools.className = "message-tools";
 
       const copy = document.createElement("button");
+
+      copy.type = "button";
       copy.textContent = "▢ " + t("copy");
 
       copy.onclick = async()=>{
+
         try{
+
           await navigator.clipboard.writeText(
             message.content
           );
+
         }catch(error){
+
           const temp = document.createElement("textarea");
 
           temp.value = message.content;
+
           document.body.appendChild(temp);
+
           temp.select();
+
           document.execCommand("copy");
+
           temp.remove();
+
         }
 
         copy.textContent = "✓ " + t("copied");
 
         setTimeout(()=>{
+
           copy.textContent = "▢ " + t("copy");
+
         },1500);
+
       };
 
       tools.appendChild(copy);
+
       body.appendChild(tools);
+
     }
 
     row.append(avatar,body);
+
     box.appendChild(row);
 
     typesetMath(content);
+
   });
 
   box.scrollTop = box.scrollHeight;
+
 }
 
-/* پیشنهادهای صفحه */
+/* پیشنهادها */
 
 function useSuggestion(text){
+
   if(generating) return;
 
   $("messageInput").value = text;
+
   sendMessage();
+
 }
 
 /* وضعیت ارسال */
 
 function setGenerating(value){
+
   generating = value;
 
   $("sendBtn").style.display =
@@ -1914,48 +2078,79 @@ function setGenerating(value){
   $("stopBtn").style.display =
     value ? "inline-flex" : "none";
 
+  $("sendBtn").disabled = value;
+
   $("messageInput").disabled = value;
+
 }
 
 /* ارسال پیام */
 
 async function sendMessage(){
+
   if(generating) return;
 
   const input = $("messageInput");
+
   const message = input.value.trim();
 
   if(!message){
+
     input.focus();
+
     return;
+
   }
 
   if(!currentChat()){
-    createChat();
+
+    const chat = {
+      id:makeId(),
+      title:"گفت‌وگوی جدید",
+      messages:[],
+      createdAt:Date.now()
+    };
+
+    chats.unshift(chat);
+
+    currentChatId = chat.id;
+
   }
 
   const chat = currentChat();
 
+  if(!chat) return;
+
   chat.messages.push({
+
     role:"user",
+
     content:message
+
   });
 
   if(chat.messages.length === 1){
+
     chat.title = message.slice(0,35);
+
   }
 
   input.value = "";
+
   input.style.height = "45px";
 
   saveChats();
+
   renderChatList();
+
   renderMessages();
 
   setGenerating(true);
 
   const loading = document.createElement("div");
+
   loading.className = "typing";
+
   loading.textContent = t("thinking");
 
   $("messages").appendChild(loading);
@@ -1966,50 +2161,71 @@ async function sendMessage(){
   controller = new AbortController();
 
   try{
+
     const history = chat.messages
       .slice(-20)
       .map(item=>({
+
         role:item.role,
+
         content:item.content
+
       }));
 
     const response = await fetch(API_URL,{
+
       method:"POST",
 
       headers:{
+
         "Content-Type":"application/json"
+
       },
 
       body:JSON.stringify({
+
         message:message,
+
         history:history,
+
         language:language
+
       }),
 
       signal:controller.signal
+
     });
 
     if(!response.ok){
+
       throw new Error("HTTP " + response.status);
+
     }
 
     const data = await response.json();
 
     if(data.success === false){
+
       throw new Error(
         data.error || "AI error"
       );
+
     }
 
     const reply = data.reply || data.response;
 
     if(!reply || typeof reply !== "string"){
+
       throw new Error("پاسخ معتبر دریافت نشد.");
+
     }
 
     chat.messages.push({
+
       role:"assistant",
+
       content:reply
+
     });
 
     saveChats();
@@ -2017,58 +2233,93 @@ async function sendMessage(){
   }catch(error){
 
     if(error.name === "AbortError"){
+
       chat.messages.push({
+
         role:"assistant",
+
         content:t("stopped")
+
       });
+
     }else{
+
       console.error("ZERO AI:",error);
 
       chat.messages.push({
+
         role:"assistant",
+
         content:t("error")
+
       });
+
     }
 
     saveChats();
 
   }finally{
+
     controller = null;
 
     setGenerating(false);
+
     renderChatList();
+
     renderMessages();
 
     input.focus();
+
   }
+
 }
 
 /* توقف پاسخ */
 
 function stopGeneration(){
+
   if(controller){
+
     controller.abort();
+
   }
+
 }
 
-/* رویدادها */
+/* رویدادهای ورودی */
 
 $("messageInput").addEventListener("input",function(){
+
   this.style.height = "45px";
 
   this.style.height =
     Math.min(this.scrollHeight,170) + "px";
+
 });
 
+/* Enter برای ارسال و Shift Enter برای خط جدید */
+
 $("messageInput").addEventListener("keydown",event=>{
+
   if(
     event.key === "Enter" &&
-    !event.shiftKey
+    !event.shiftKey &&
+    !event.isComposing
   ){
+
     event.preventDefault();
-    sendMessage();
+
+    if(!generating){
+
+      sendMessage();
+
+    }
+
   }
+
 });
+
+/* دکمه‌ها */
 
 $("newChatBtn").addEventListener(
   "click",
@@ -2085,10 +2336,17 @@ $("topThemeBtn").addEventListener(
   toggleTheme
 );
 
-$("sendBtn").addEventListener(
-  "click",
-  sendMessage
-);
+$("sendBtn").addEventListener("click",event=>{
+
+  event.preventDefault();
+
+  if(!generating){
+
+    sendMessage();
+
+  }
+
+});
 
 $("stopBtn").addEventListener(
   "click",
@@ -2112,22 +2370,29 @@ $("overlay").addEventListener(
 
 $("languageSelect").addEventListener(
   "change",
-  event => changeLanguage(event.target.value)
+  event=>changeLanguage(event.target.value)
 );
 
 /* شروع برنامه */
 
 function initialize(){
+
   loadChats();
+
   applyTheme();
+
   renderPalette();
+
   applyLanguage();
+
   renderChatList();
+
   renderMessages();
+
 }
 
 initialize();
 
 </script>
 </body>
- </html>
+</html>
