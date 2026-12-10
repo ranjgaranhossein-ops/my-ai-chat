@@ -1,8 +1,7 @@
-<!DOCTYPE html><html lang="fa" dir="rtl">
-<head>
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZERO AI</title><style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ZERO AI</title><style>
+
 * {
     box-sizing: border-box;
 }
@@ -46,8 +45,6 @@ header p {
     display: flex;
     height: calc(100dvh - 125px);
 }
-
-/* نوار کناری */
 
 .sidebar {
     width: 240px;
@@ -113,8 +110,6 @@ header p {
     font-size: 16px;
 }
 
-/* بخش چت */
-
 .chat {
     flex: 1;
     min-width: 0;
@@ -149,6 +144,41 @@ header p {
     margin-left: auto;
 }
 
+.message-image {
+    display: block;
+    max-width: 100%;
+    width: 450px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.image-box {
+    background: #26334d;
+    padding: 12px;
+    border-radius: 15px;
+    margin: 12px 0;
+    max-width: 85%;
+    margin-left: auto;
+}
+
+.image-box img {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+    display: block;
+}
+
+.download-image {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 15px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
 .input-area {
     display: flex;
     gap: 10px;
@@ -180,9 +210,11 @@ input {
 
 button:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
 }
 
 @media(max-width:600px) {
+
     .sidebar {
         width: 125px;
         min-width: 125px;
@@ -208,12 +240,19 @@ button:disabled {
         font-size: 13px;
     }
 
+    .image-box {
+        max-width: 100%;
+    }
+
     #send {
         padding: 10px;
     }
+
 }
-</style></head><body><header>
-    <h2>ZERO AI</h2><p id="subtitle">
+
+</style></head><body><header><h2>ZERO AI</h2>
+
+<p id="subtitle">
     هر روز یک قدم جلوتر؛ آینده از آنِ تلاش توست! 🚀
 </p>
 
@@ -257,7 +296,8 @@ button:disabled {
 
 </div><script>
 
-const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
+const API_URL =
+"https://my-ai-brain.ranjgaranhossein.workers.dev/";
 
 const messages = document.getElementById("messages");
 const input = document.getElementById("input");
@@ -266,23 +306,41 @@ const chatList = document.getElementById("chat-list");
 
 let language = "fa";
 
-let conversations = JSON.parse(
-    localStorage.getItem("zero_ai_chats") || "[]"
-);
+let conversations = [];
+
+try {
+    conversations = JSON.parse(
+        localStorage.getItem("zero_ai_chats") || "[]"
+    );
+
+    if (!Array.isArray(conversations)) {
+        conversations = [];
+    }
+} catch {
+    conversations = [];
+}
 
 let activeChatId = null;
 let history = [];
 
 function saveChats() {
-    localStorage.setItem(
-        "zero_ai_chats",
-        JSON.stringify(conversations)
-    );
+
+    try {
+        localStorage.setItem(
+            "zero_ai_chats",
+            JSON.stringify(conversations)
+        );
+    } catch (error) {
+        console.error("Storage error:", error);
+    }
+
 }
 
 function createId() {
+
     return Date.now().toString() +
         Math.random().toString(36).slice(2);
+
 }
 
 function renderSidebar() {
@@ -297,17 +355,21 @@ function renderSidebar() {
             (chat.id === activeChatId ? " active" : "");
 
         const name = document.createElement("span");
+
         name.className = "chat-name";
         name.textContent = chat.title;
 
         const del = document.createElement("button");
+
         del.className = "delete-chat";
         del.textContent = "×";
-        del.title = language === "fa" ? "حذف" : "Delete";
 
         del.onclick = function(event) {
+
             event.stopPropagation();
+
             deleteChat(chat.id);
+
         };
 
         item.appendChild(name);
@@ -324,9 +386,15 @@ function renderSidebar() {
 function createConversation() {
 
     const chat = {
+
         id: createId(),
-        title: language === "fa" ? "گفت‌وگوی جدید" : "New chat",
+
+        title: language === "fa"
+            ? "گفت‌وگوی جدید"
+            : "New chat",
+
         messages: []
+
     };
 
     conversations.push(chat);
@@ -339,6 +407,7 @@ function createConversation() {
     renderMessages();
 
     return chat;
+
 }
 
 function newChat() {
@@ -352,6 +421,7 @@ function newChat() {
     renderSidebar();
 
     input.focus();
+
 }
 
 function getActiveChat() {
@@ -374,10 +444,16 @@ function openChat(id) {
 
     activeChatId = id;
 
-    history = chat.messages.map(item => ({
-        role: item.role,
-        content: item.content
-    }));
+    history = chat.messages
+        .filter(item =>
+            typeof item.content === "string" &&
+            ["user", "assistant"].includes(item.role) &&
+            !item.isImage
+        )
+        .map(item => ({
+            role: item.role,
+            content: item.content
+        }));
 
     renderMessages();
     renderSidebar();
@@ -391,13 +467,67 @@ function deleteChat(id) {
     );
 
     if (activeChatId === id) {
+
         activeChatId = null;
         history = [];
+
         renderMessages();
+
     }
 
     saveChats();
     renderSidebar();
+
+}
+
+function addMessage(text, type) {
+
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+    div.textContent = text;
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+
+    return div;
+
+}
+
+function addImage(imageData, save = true) {
+
+    const box = document.createElement("div");
+
+    box.className = "image-box";
+
+    const img = document.createElement("img");
+
+    img.src = imageData;
+    img.alt = "ZERO AI generated image";
+    img.className = "message-image";
+
+    const download = document.createElement("a");
+
+    download.href = imageData;
+    download.download = "ZERO-AI-image.jpg";
+    download.textContent =
+        language === "fa"
+            ? "⬇️ دانلود تصویر"
+            : "⬇️ Download image";
+
+    download.className = "download-image";
+
+    box.appendChild(img);
+    box.appendChild(download);
+
+    messages.appendChild(box);
+
+    messages.scrollTop = messages.scrollHeight;
+
+    if (save) {
+        saveMessage("assistant", "تصویر ساخته شد.", true);
+    }
 
 }
 
@@ -417,29 +547,31 @@ function renderMessages() {
         );
 
         return;
+
     }
 
     chat.messages.forEach(item => {
-        addMessage(item.content, item.role);
+
+        if (item.isImage) {
+
+            addMessage(
+                language === "fa"
+                    ? "🖼️ تصویر در گفت‌وگوی قبلی ساخته شده است. برای مشاهده دوباره باید آن را تولید کنی."
+                    : "🖼️ This image was generated in an earlier session. Generate it again to view it.",
+                "ai"
+            );
+
+        } else {
+
+            addMessage(item.content, item.role);
+
+        }
+
     });
 
 }
 
-function addMessage(text, type) {
-
-    const div = document.createElement("div");
-
-    div.className = "message " + type;
-    div.textContent = text;
-
-    messages.appendChild(div);
-
-    messages.scrollTop = messages.scrollHeight;
-
-    return div;
-}
-
-function saveMessage(role, content) {
+function saveMessage(role, content, isImage = false) {
 
     const chat = getActiveChat();
 
@@ -447,11 +579,13 @@ function saveMessage(role, content) {
 
     chat.messages.push({
         role,
-        content
+        content,
+        isImage
     });
 
-    if (role === "user" && chat.title === "گفت‌وگوی جدید" ||
-        role === "user" && chat.title === "New chat") {
+    if (role === "user" &&
+        (chat.title === "گفت‌وگوی جدید" ||
+         chat.title === "New chat")) {
 
         chat.title = content.slice(0, 30);
 
@@ -513,6 +647,73 @@ function changeLanguage() {
 
 }
 
+// تشخیص درخواست ساخت تصویر
+
+function isImageRequest(text) {
+
+    const patterns = [
+        /بساز.{0,20}(عکس|تصویر)/i,
+        /(عکس|تصویر).{0,30}(بساز|درست کن|طراحی کن|ایجاد کن)/i,
+        /(یه|یک|یکم)\s*(عکس|تصویر)/i,
+        /(تصویرسازی|تصویر\s*تولید کن)/i,
+        /generate.{0,20}image/i,
+        /create.{0,20}(image|picture)/i,
+        /make.{0,20}(image|picture)/i,
+        /draw.{0,20}/i
+    ];
+
+    return patterns.some(pattern => pattern.test(text));
+
+}
+
+async function generateImage(prompt, loading) {
+
+    const response = await fetch(API_URL, {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            action: "generate_image",
+
+            prompt: prompt
+
+        })
+
+    });
+
+    const raw = await response.text();
+
+    let data;
+
+    try {
+
+        data = JSON.parse(raw);
+
+    } catch {
+
+        throw new Error("پاسخ سرور معتبر نیست.");
+
+    }
+
+    if (!response.ok || !data.success || !data.image) {
+
+        throw new Error(
+            data.error || "ساخت تصویر ناموفق بود."
+        );
+
+    }
+
+    loading.remove();
+
+    addImage(data.image);
+
+}
+
 async function sendMessage() {
 
     const message = input.value.trim();
@@ -523,70 +724,101 @@ async function sendMessage() {
         createConversation();
     }
 
-    const chat = getActiveChat();
-
     addMessage(message, "user");
+
     saveMessage("user", message);
 
-    history.push({
-        role: "user",
-        content: message
-    });
+    const imageRequest = isImageRequest(message);
+
+    if (!imageRequest) {
+
+        history.push({
+            role: "user",
+            content: message
+        });
+
+    }
 
     input.value = "";
     send.disabled = true;
 
     const loading = addMessage(
-        language === "fa"
-            ? "در حال فکر کردن... 🤔"
-            : "Thinking... 🤔",
+        imageRequest
+            ? (
+                language === "fa"
+                    ? "در حال ساخت تصویر... 🎨"
+                    : "Generating image... 🎨"
+            )
+            : (
+                language === "fa"
+                    ? "در حال فکر کردن... 🤔"
+                    : "Thinking... 🤔"
+            ),
         "ai"
     );
 
     try {
 
-        const response = await fetch(API_URL, {
+        if (imageRequest) {
 
-            method: "POST",
+            await generateImage(message, loading);
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+        } else {
 
-            body: JSON.stringify({
-                message: message,
-                history: history.slice(0, -1),
-                language: language
-            })
+            const response = await fetch(API_URL, {
 
-        });
+                method: "POST",
 
-        const raw = await response.text();
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-        let data;
+                body: JSON.stringify({
 
-        try {
-            data = JSON.parse(raw);
-        } catch {
-            throw new Error("پاسخ سرور معتبر نیست: " + raw.slice(0, 200));
+                    message: message,
+
+                    history: history.slice(0, -1),
+
+                    language: language
+
+                })
+
+            });
+
+            const raw = await response.text();
+
+            let data;
+
+            try {
+
+                data = JSON.parse(raw);
+
+            } catch {
+
+                throw new Error("پاسخ سرور معتبر نیست.");
+
+            }
+
+            if (!response.ok || !data.success || !data.reply) {
+
+                throw new Error(
+                    data.error || "خطای دریافت پاسخ"
+                );
+
+            }
+
+            const reply = data.reply;
+
+            loading.textContent = reply;
+
+            history.push({
+                role: "assistant",
+                content: reply
+            });
+
+            saveMessage("assistant", reply);
+
         }
-
-        if (!response.ok || !data.success || !data.reply) {
-            throw new Error(
-                data.error || data.reply || "خطای دریافت پاسخ"
-            );
-        }
-
-        const reply = data.reply;
-
-        loading.textContent = reply;
-
-        history.push({
-            role: "assistant",
-            content: reply
-        });
-
-        saveMessage("assistant", reply);
 
     } catch (error) {
 
@@ -610,8 +842,6 @@ input.addEventListener("keydown", function(event) {
     }
 
 });
-
-// بارگذاری گفت‌وگوهای ذخیره‌شده
 
 renderSidebar();
 renderMessages();
