@@ -1,2 +1,2 @@
 # my-ai-chat
-My First AI۰
+My First AI
