@@ -1,1096 +1,471 @@
-
 ```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111318">
+<meta name="theme-color" content="#101116">
 <title>ZERO AI 4.0</title>
 
-<script>
-window.MathJax = {
-  tex: {
-    inlineMath: [['\\(','\\)']],
-    displayMath: [['\\[','\\]']]
-  },
-  options: {
-    skipHtmlTags: ['script','noscript','style','textarea','pre','code']
-  }
-};
-</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
 <style>
-:root {
+:root{
+  --bg:#101116;
+  --panel:#17191f;
+  --panel2:#20232b;
+  --input:#252831;
+  --text:#f4f4f5;
+  --muted:#999eaa;
+  --border:#30333d;
   --accent:#10a37f;
-  --bg:#212121;
-  --surface:#171717;
-  --surface2:#2b2b2b;
-  --text:#ececec;
-  --muted:#a0a0a0;
-  --border:#393939;
-  --hover:#303030;
-  --user:#303030;
-  --danger:#e05252;
-  --sidebar:265px;
+  --accent-soft:rgba(16,163,127,.15);
+  --danger:#f05b65;
+  --shadow:0 18px 55px rgba(0,0,0,.35);
 }
-
-* {
-  box-sizing:border-box;
-}
-
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
   font-family:Tahoma,Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
   height:100dvh;
   overflow:hidden;
-}
-
-body.light {
-  --bg:#ffffff;
-  --surface:#f7f7f8;
-  --surface2:#eeeeef;
-  --text:#222222;
-  --muted:#707070;
-  --border:#dddddf;
-  --hover:#e9e9eb;
-  --user:#f0f0f0;
-}
-
-button,input,textarea,select {
-  font:inherit;
-}
-
-button {
-  cursor:pointer;
-}
-
-.app {
-  height:100dvh;
-  display:flex;
-}
-
-/* SIDEBAR */
-
-.sidebar {
-  width:var(--sidebar);
-  flex-shrink:0;
-  height:100%;
-  background:var(--surface);
-  border-left:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  padding:14px;
-  transition:transform .25s;
-  z-index:50;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:9px 5px 20px;
-}
-
-.brand-name {
-  font-size:20px;
-  font-weight:bold;
-  letter-spacing:.5px;
-}
-
-.brand-name span {
-  color:var(--accent);
-}
-
-.icon-btn {
-  width:38px;
-  height:38px;
-  border:0;
-  border-radius:11px;
-  color:var(--text);
-  background:transparent;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  font-size:19px;
-}
-
-.icon-btn:hover {
-  background:var(--hover);
-}
-
-.new-chat {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  background:transparent;
-  color:var(--text);
-  border-radius:12px;
-  text-align:right;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.new-chat:hover {
-  background:var(--hover);
-}
-
-.search-box {
-  margin:14px 0;
-}
-
-.search-box input {
-  width:100%;
-  padding:11px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:var(--bg);
-  color:var(--text);
-  outline:none;
-}
-
-.history-title {
-  color:var(--muted);
-  font-size:12px;
-  padding:8px 5px;
-}
-
-.chat-list {
-  overflow-y:auto;
-  flex:1;
-}
-
-.chat-item {
-  position:relative;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  padding:10px 9px;
-  border-radius:10px;
-  cursor:pointer;
-  margin-bottom:4px;
-  min-width:0;
-}
-
-.chat-item:hover,
-.chat-item.active {
-  background:var(--hover);
-}
-
-.chat-title {
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-  flex:1;
-  font-size:13px;
-}
-
-.chat-menu-btn {
-  opacity:0;
-  border:0;
-  background:transparent;
-  color:var(--text);
-  border-radius:7px;
-  padding:5px 8px;
-}
-
-.chat-item:hover .chat-menu-btn,
-.chat-item.active .chat-menu-btn {
-  opacity:1;
-}
-
-.sidebar-bottom {
-  border-top:1px solid var(--border);
-  padding-top:12px;
-}
-
-.profile {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:9px;
-}
-
-.avatar {
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  background:var(--accent);
-  color:white;
-  display:grid;
-  place-items:center;
-  font-weight:bold;
-}
-
-/* MAIN */
-
-.main {
-  flex:1;
-  min-width:0;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  position:relative;
-}
-
-.topbar {
-  height:62px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 20px;
-  border-bottom:1px solid var(--border);
-}
-
-.topbar-right,
-.topbar-left {
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.model-name {
-  font-size:15px;
-  font-weight:bold;
-}
-
-.model-version {
-  font-size:11px;
-  color:var(--muted);
-  padding:4px 7px;
-  border:1px solid var(--border);
-  border-radius:7px;
-}
-
-.messages {
-  flex:1;
-  overflow-y:auto;
-  scroll-behavior:smooth;
-  padding:25px 16px 30px;
-}
-
-.message-list {
-  max-width:800px;
-  margin:0 auto;
-}
-
-.welcome {
-  min-height:55vh;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-}
-
-.welcome-logo {
-  width:65px;
-  height:65px;
-  border-radius:21px;
-  display:grid;
-  place-items:center;
-  background:var(--accent);
-  color:white;
-  font-size:30px;
-  font-weight:bold;
-  margin-bottom:22px;
-  box-shadow:0 10px 35px color-mix(in srgb,var(--accent) 25%,transparent);
-}
-
-.welcome h1 {
-  font-size:27px;
-  margin:0 0 10px;
-}
-
-.welcome p {
-  color:var(--muted);
-  font-size:14px;
-}
-
-.suggestions {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  width:min(600px,100%);
-  margin-top:30px;
-}
-
-.suggestion {
-  padding:14px;
-  border:1px solid var(--border);
-  background:var(--surface);
-  color:var(--text);
-  border-radius:13px;
-  text-align:right;
-  font-size:13px;
-  transition:.2s;
-}
-
-.suggestion:hover {
-  border-color:var(--accent);
-  transform:translateY(-2px);
-}
-
-/* MESSAGES */
-
-.message {
-  display:flex;
-  gap:13px;
-  margin:25px 0;
-  animation:appear .2s ease;
-}
-
-@keyframes appear {
-  from {opacity:0;transform:translateY(7px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.message-avatar {
-  width:32px;
-  height:32px;
-  flex-shrink:0;
-  border-radius:11px;
-  display:grid;
-  place-items:center;
-  font-weight:bold;
-  background:var(--surface2);
-  color:var(--text);
-}
-
-.message.assistant .message-avatar {
-  background:var(--accent);
-  color:white;
-}
-
-.message-body {
-  flex:1;
-  min-width:0;
-  line-height:1.95;
-  font-size:14px;
-  overflow-wrap:anywhere;
-}
-
-.message.user .message-body {
-  background:var(--user);
-  padding:11px 15px;
-  border-radius:15px;
-}
-
-.message-content p {
-  margin:0 0 12px;
-}
-
-.message-content pre {
-  direction:ltr;
-  text-align:left;
-  overflow:auto;
-  padding:15px;
-  border-radius:12px;
-  background:#111;
-  color:#eee;
-}
-
-.message-content code {
-  font-family:Consolas,monospace;
-}
-
-.message-content a {
-  color:var(--accent);
-}
-
-/* COMPOSER */
-
-.composer-area {
-  flex-shrink:0;
-  padding:10px 18px 17px;
-  background:linear-gradient(transparent,var(--bg) 15%);
-}
-
-.composer-wrap {
-  max-width:800px;
-  margin:auto;
-}
-
-.active-tools {
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-  margin-bottom:8px;
-}
-
-.tool-chip {
-  font-size:11px;
-  color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 12%,transparent);
-  padding:5px 9px;
-  border-radius:20px;
-}
-
-.composer {
-  position:relative;
-  border:1px solid var(--border);
-  border-radius:22px;
-  background:var(--surface);
-  box-shadow:0 4px 25px rgba(0,0,0,.08);
-  padding:10px;
-}
-
-.composer:focus-within {
-  border-color:color-mix(in srgb,var(--accent) 65%,var(--border));
-}
-
-.message-input {
-  display:block;
-  width:100%;
-  min-height:47px;
-  max-height:180px;
-  resize:none;
-  border:0;
-  outline:none;
-  color:var(--text);
-  background:transparent;
-  padding:11px 10px;
-  font-size:14px;
-  line-height:1.7;
-}
-
-.message-input::placeholder {
-  color:var(--muted);
-}
-
-.composer-actions {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:3px 3px 0;
-}
-
-.action-left,
-.action-right {
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-.plus-btn {
-  width:36px;
-  height:36px;
-  border:1px solid var(--border);
-  border-radius:50%;
-  color:var(--text);
-  background:transparent;
-  font-size:23px;
-}
-
-.plus-btn:hover {
-  background:var(--hover);
-}
-
-.send-btn,
-.stop-btn {
-  width:37px;
-  height:37px;
-  border:0;
-  border-radius:50%;
-  color:white;
-  background:var(--accent);
-  font-size:17px;
-}
-
-.stop-btn {
-  background:var(--danger);
-  display:none;
-}
-
-.send-btn:disabled {
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-.disclaimer {
-  text-align:center;
-  color:var(--muted);
-  font-size:10px;
-  margin-top:10px;
-}
-
-/* TOOLS MENU */
-
-.tools-menu {
-  position:absolute;
-  bottom:62px;
-  right:10px;
-  width:240px;
-  padding:8px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:15px;
-  box-shadow:0 12px 40px rgba(0,0,0,.25);
-  display:none;
-  z-index:100;
-  animation:appear .15s ease;
-}
-
-.tools-menu.open {
-  display:block;
-}
-
-.tool-option {
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:11px;
-  text-align:right;
-  padding:11px;
-  border:0;
-  border-radius:9px;
-  color:var(--text);
-  background:transparent;
-  font-size:13px;
-}
-
-.tool-option:hover {
-  background:var(--hover);
-}
-
-.tool-option.selected {
-  color:var(--accent);
-}
-
-.tool-symbol {
-  width:27px;
-  height:27px;
-  display:grid;
-  place-items:center;
-  border-radius:8px;
-  background:var(--surface2);
-}
-
-/* SETTINGS BUTTON */
-
-.settings-floating-btn {
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  z-index:120;
-  width:46px;
-  height:46px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  background:var(--surface);
-  color:var(--text);
-  box-shadow:0 5px 20px rgba(0,0,0,.2);
-  font-size:20px;
-}
-
-.settings-floating-btn:hover {
-  color:var(--accent);
-  border-color:var(--accent);
-}
-
-/* MODALS */
-
-.modal-overlay {
-  position:fixed;
-  inset:0;
-  z-index:300;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
-  background:rgba(0,0,0,.55);
-  backdrop-filter:blur(5px);
-}
-
-.modal-overlay.open {
-  display:flex;
-}
-
-.modal {
-  width:min(420px,100%);
-  max-height:90vh;
-  overflow:auto;
-  padding:22px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:19px;
-  box-shadow:0 20px 70px rgba(0,0,0,.3);
-  animation:appear .2s ease;
-}
-
-.modal h2 {
-  font-size:19px;
-  margin:0 0 8px;
-}
-
-.modal-description {
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:20px;
-}
-
-.modal-input,
-.language-select {
-  width:100%;
-  padding:12px;
-  color:var(--text);
-  background:var(--bg);
-  border:1px solid var(--border);
-  border-radius:10px;
-  outline:none;
-}
-
-.modal-input:focus,
-.language-select:focus {
-  border-color:var(--accent);
-}
-
-.modal-actions {
-  display:flex;
-  justify-content:flex-end;
-  gap:9px;
-  margin-top:18px;
-}
-
-.primary-btn,
-.secondary-btn,
-.danger-btn {
-  padding:10px 15px;
-  border:0;
-  border-radius:9px;
-  font-size:12px;
-}
-
-.primary-btn {
-  color:white;
-  background:var(--accent);
-}
-
-.secondary-btn {
-  color:var(--text);
-  background:var(--surface2);
-}
-
-.danger-btn {
-  color:white;
-  background:var(--danger);
-}
-
-/* SETTINGS */
-
-.settings-section {
-  margin-top:23px;
-}
-
-.settings-section h3 {
-  font-size:13px;
-  margin:0 0 13px;
-}
-
-.color-grid {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:13px;
-}
-
-.color-option {
-  height:43px;
-  border:3px solid transparent;
-  border-radius:12px;
-  background:var(--swatch);
-  cursor:pointer;
-}
-
-.color-option.active {
-  outline:2px solid var(--text);
+  transition:background .25s,color .25s;
+}
+body.light{
+  --bg:#f7f8fa;
+  --panel:#ffffff;
+  --panel2:#f0f2f5;
+  --input:#f0f2f5;
+  --text:#20232a;
+  --muted:#737987;
+  --border:#e1e4e9;
+  --accent-soft:rgba(16,163,127,.11);
+  --shadow:0 18px 55px rgba(20,25,35,.14);
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);
   outline-offset:2px;
 }
+.app{height:100dvh;display:flex;position:relative;overflow:hidden}
 
-.settings-note {
-  color:var(--muted);
-  font-size:11px;
-  margin-top:8px;
+/* SIDEBAR */
+.sidebar{
+  width:278px;flex-shrink:0;background:var(--panel);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;padding:15px;
+  z-index:20;transition:transform .25s;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
+.brand-mark{
+  width:34px;height:34px;border-radius:12px;background:var(--accent);
+  color:white;display:grid;place-items:center;font-size:19px;
+  box-shadow:0 5px 18px var(--accent-soft);
+}
+.icon-btn{
+  border:0;background:transparent;color:var(--muted);
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  font-size:19px;transition:.2s;
+}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}
+.new-chat{
+  width:100%;padding:12px 14px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);border-radius:13px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  transition:.2s;font-weight:600;
+}
+.new-chat:hover{border-color:var(--accent);background:var(--accent-soft)}
+.side-label{font-size:11px;color:var(--muted);margin:23px 8px 10px}
+.chat-list{overflow-y:auto;flex:1;min-height:0}
+.chat-item{
+  position:relative;display:flex;align-items:center;gap:7px;
+  padding:10px 10px;border-radius:11px;margin-bottom:4px;
+  color:var(--muted);cursor:pointer;transition:.18s;
+}
+.chat-item:hover,.chat-item.active{background:var(--panel2);color:var(--text)}
+.chat-title{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:13px;
+}
+.chat-more{opacity:0;flex-shrink:0}
+.chat-item:hover .chat-more,.chat-item.active .chat-more{opacity:1}
+.side-bottom{border-top:1px solid var(--border);padding-top:12px}
+.profile-row{display:flex;align-items:center;gap:10px;padding:8px}
+.profile-avatar{
+  width:34px;height:34px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);display:grid;place-items:center;font-weight:bold;
+}
+.profile-name{font-size:13px;font-weight:600}
+.profile-sub{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{
+  height:62px;flex-shrink:0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:var(--bg);
+}
+.top-right,.top-left{display:flex;align-items:center;gap:10px}
+.mobile-menu{display:none}
+.top-title{font-weight:700;font-size:14px}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--accent);
+  display:inline-block;margin-left:5px;
+}
+.top-version{font-size:10px;color:var(--muted)}
+.chat-area{flex:1;overflow-y:auto;scroll-behavior:smooth}
+.chat-inner{
+  width:min(850px,100%);margin:0 auto;padding:35px 25px 35px;
+  min-height:100%;display:flex;flex-direction:column;
+}
+.welcome{
+  margin:auto 0;display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:35px 0 60px;
+}
+.welcome-logo{
+  width:65px;height:65px;border-radius:22px;background:var(--accent);
+  display:grid;place-items:center;color:white;font-size:31px;
+  box-shadow:0 12px 35px var(--accent-soft);margin-bottom:22px;
+}
+.welcome h1{font-size:27px;margin:0 0 12px}
+.welcome p{color:var(--muted);font-size:14px;line-height:2;margin:0}
+.suggestions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;width:min(590px,100%);margin-top:30px;
+}
+.suggestion{
+  text-align:right;padding:14px;border:1px solid var(--border);
+  border-radius:14px;background:var(--panel);color:var(--text);
+  transition:.2s;font-size:12px;line-height:1.8;
+}
+.suggestion:hover{border-color:var(--accent);transform:translateY(-2px)}
+.suggestion span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+
+/* MESSAGES */
+.message{display:flex;gap:13px;margin:0 0 28px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.avatar{
+  width:32px;height:32px;flex-shrink:0;border-radius:11px;
+  display:grid;place-items:center;font-size:13px;font-weight:bold;
+  background:var(--panel2);color:var(--muted);
+}
+.message.assistant .avatar{background:var(--accent);color:white}
+.message-content{max-width:calc(100% - 45px);min-width:0}
+.message.user .message-content{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:17px 5px 17px 17px;padding:12px 16px;
+}
+.message-body{font-size:14px;line-height:2;overflow-wrap:anywhere}
+.message-body p{margin:0 0 10px}
+.message-body p:last-child{margin-bottom:0}
+.message-body pre{
+  direction:ltr;text-align:left;overflow:auto;padding:14px;
+  background:#101116;color:#e8e8e8;border-radius:12px;
+  border:1px solid var(--border);font-size:12px;
+}
+.message-body code{
+  direction:ltr;background:var(--panel2);padding:2px 5px;
+  border-radius:5px;font-family:Consolas,monospace;
+}
+.message-body pre code{background:none;padding:0}
+.message-body ul{padding-right:22px}
+.message-meta{font-size:10px;color:var(--muted);margin-top:8px}
+.typing{display:flex;gap:5px;padding:9px 2px}
+.typing i{
+  width:6px;height:6px;background:var(--muted);border-radius:50%;
+  animation:bounce 1s infinite ease-in-out;
+}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,70%,100%{transform:translateY(0);opacity:.5}35%{transform:translateY(-6px);opacity:1}}
+
+/* COMPOSER */
+.composer-wrap{
+  flex-shrink:0;padding:12px 22px 22px;
+  background:linear-gradient(transparent,var(--bg) 22%);
+}
+.composer{
+  width:min(850px,100%);margin:0 auto;background:var(--input);
+  border:1px solid var(--border);border-radius:20px;
+  padding:10px 11px;display:flex;align-items:flex-end;gap:9px;
+  box-shadow:0 8px 30px rgba(0,0,0,.07);transition:.2s;
+}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tool-wrap{position:relative;flex-shrink:0}
+.plus-btn{
+  width:38px;height:38px;border:0;border-radius:12px;
+  background:var(--panel2);color:var(--text);font-size:23px;
+  display:grid;place-items:center;
+}
+.plus-btn:hover{background:var(--accent-soft);color:var(--accent)}
+#messageInput{
+  flex:1;min-width:0;max-height:170px;min-height:38px;resize:none;
+  border:0;outline:0;background:transparent;color:var(--text);
+  padding:9px 4px;line-height:1.8;font-size:14px;
+}
+#messageInput::placeholder{color:var(--muted)}
+.composer-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.send-btn,.stop-btn{
+  width:39px;height:39px;border:0;border-radius:13px;
+  display:grid;place-items:center;font-size:17px;transition:.2s;
+}
+.send-btn{background:var(--accent);color:white}
+.send-btn:hover{filter:brightness(1.1);transform:scale(1.04)}
+.stop-btn{background:var(--danger);color:white;display:none}
+.composer-note{
+  text-align:center;color:var(--muted);font-size:10px;
+  margin:10px auto 0;max-width:850px;
 }
 
-.settings-footer {
-  border-top:1px solid var(--border);
-  margin-top:22px;
-  padding-top:15px;
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:10px;
+/* MENUS */
+.popup{
+  position:absolute;z-index:50;background:var(--panel);
+  border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow);padding:6px;min-width:190px;
+  animation:pop .16s ease-out;
 }
-
-/* CONTEXT MENU */
-
-.context-menu {
-  position:fixed;
-  display:none;
-  z-index:400;
-  width:165px;
-  padding:6px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  box-shadow:0 10px 35px rgba(0,0,0,.25);
+@keyframes pop{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+.tools-menu{bottom:48px;right:0}
+.context-menu{top:40px;left:0;min-width:155px}
+.menu-item{
+  width:100%;border:0;background:transparent;color:var(--text);
+  text-align:right;padding:11px 10px;border-radius:9px;
+  display:flex;align-items:center;gap:10px;font-size:12px;
 }
+.menu-item:hover{background:var(--panel2)}
+.menu-item.selected{color:var(--accent)}
+.menu-icon{width:20px;text-align:center;font-size:15px}
+.menu-separator{height:1px;background:var(--border);margin:5px}
+.menu-item.danger{color:var(--danger)}
+.hidden{display:none!important}
 
-.context-menu.open {
-  display:block;
+/* SETTINGS BUTTON */
+.settings-fab{
+  position:absolute;bottom:23px;right:22px;width:45px;height:45px;
+  border:1px solid var(--border);border-radius:15px;
+  background:var(--panel);color:var(--text);font-size:19px;
+  display:grid;place-items:center;box-shadow:var(--shadow);
+  z-index:10;transition:.2s;
 }
+.settings-fab:hover{color:var(--accent);transform:translateY(-3px)}
 
-.context-menu button {
-  width:100%;
-  padding:10px;
-  text-align:right;
-  border:0;
-  border-radius:8px;
-  color:var(--text);
-  background:transparent;
-  font-size:12px;
+/* MODALS */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  backdrop-filter:blur(5px);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:18px;
 }
-
-.context-menu button:hover {
-  background:var(--hover);
+.overlay.open{display:flex}
+.modal{
+  width:min(430px,100%);background:var(--panel);
+  border:1px solid var(--border);border-radius:22px;
+  padding:23px;box-shadow:var(--shadow);
+  animation:modalIn .2s ease-out;
 }
-
-.context-menu .delete-action {
-  color:var(--danger);
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-description{font-size:12px;color:var(--muted);line-height:1.9;margin:-12px 0 18px}
+.close-modal{font-size:21px}
+.setting-section{margin:20px 0}
+.setting-label{font-size:12px;font-weight:700;margin-bottom:12px}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme-option{
+  padding:13px;border:1px solid var(--border);border-radius:13px;
+  background:var(--panel2);color:var(--text);text-align:center;
+  font-size:12px;transition:.2s;
 }
-
-/* TOAST */
-
-.toast {
-  position:fixed;
-  left:50%;
-  bottom:25px;
-  transform:translate(-50%,20px);
-  opacity:0;
-  pointer-events:none;
-  z-index:600;
-  background:var(--surface2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:11px;
-  padding:11px 17px;
-  font-size:12px;
-  transition:.2s;
+.theme-option.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.theme-preview{
+  display:block;width:100%;height:35px;border-radius:8px;
+  margin-bottom:8px;border:1px solid var(--border);
 }
-
-.toast.show {
-  opacity:1;
-  transform:translate(-50%,0);
+.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
+.color-choice{
+  width:29px;height:29px;border-radius:50%;border:3px solid transparent;
+  outline:1px solid var(--border);background:var(--swatch);margin:auto;
+  transition:.15s;
 }
-
-/* MOBILE */
-
-.mobile-menu {
-  display:none;
+.color-choice.active{outline:2px solid var(--swatch);border-color:var(--panel);transform:scale(1.08)}
+.language-select{
+  width:100%;padding:12px;border:1px solid var(--border);
+  border-radius:12px;background:var(--panel2);color:var(--text);
+  outline:0;font-size:13px;
 }
-
-.sidebar-backdrop {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:40;
-  background:rgba(0,0,0,.5);
+.modal-actions{display:flex;gap:9px;margin-top:22px}
+.primary-btn,.secondary-btn{
+  flex:1;border:0;border-radius:11px;padding:12px;font-size:12px;font-weight:700;
 }
-
-@media(max-width:760px) {
-  .sidebar {
-    position:fixed;
-    right:0;
-    top:0;
-    bottom:0;
-    width:min(290px,85vw);
-    transform:translateX(110%);
-  }
-
-  .sidebar.open {
-    transform:translateX(0);
-  }
-
-  .sidebar-backdrop.open {
-    display:block;
-  }
-
-  .mobile-menu {
-    display:inline-flex;
-  }
-
-  .topbar {
-    padding:0 12px;
-  }
-
-  .messages {
-    padding:15px 12px;
-  }
-
-  .composer-area {
-    padding:8px 10px 12px;
-  }
-
-  .welcome h1 {
-    font-size:23px;
-  }
-
-  .suggestions {
-    grid-template-columns:1fr;
-  }
-
-  .settings-floating-btn {
-    right:13px;
-    bottom:13px;
-  }
-
-  .chat-menu-btn {
-    opacity:1;
-  }
+.primary-btn{background:var(--accent);color:white}
+.secondary-btn{background:var(--panel2);color:var(--text)}
+.danger-btn{background:var(--danger);color:white}
+.text-input{
+  width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);outline:0;font-size:13px;
 }
+.text-input:focus{border-color:var(--accent)}
+.modal-symbol{
+  width:55px;height:55px;border-radius:18px;background:var(--accent-soft);
+  color:var(--accent);display:grid;place-items:center;font-size:25px;margin-bottom:15px;
+}
+.delete-symbol{background:rgba(240,91,101,.12);color:var(--danger)}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+  background:var(--panel);color:var(--text);border:1px solid var(--border);
+  border-radius:12px;padding:11px 17px;font-size:12px;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:.25s;z-index:200;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.backdrop{display:none}
 
-@media(max-width:400px) {
-  .model-version {
-    display:none;
+/* RESPONSIVE */
+@media(max-width:760px){
+  .sidebar{
+    position:fixed;right:0;top:0;bottom:0;height:100dvh;
+    transform:translateX(105%);width:min(300px,85vw);
+    box-shadow:var(--shadow);
   }
-
-  .message-body {
-    font-size:13px;
+  .sidebar.open{transform:translateX(0)}
+  .backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);
+    z-index:15;display:none;
   }
+  .backdrop.show{display:block}
+  .mobile-menu{display:grid}
+  .topbar{padding:0 13px;height:57px}
+  .chat-inner{padding:25px 15px}
+  .composer-wrap{padding:9px 12px 14px}
+  .settings-fab{bottom:15px;right:13px;width:41px;height:41px}
+  .welcome h1{font-size:23px}
+  .suggestions{grid-template-columns:1fr}
+  .message{gap:9px}
+  .message-content{max-width:calc(100% - 41px)}
+  .chat-more{opacity:1}
+}
+@media(max-width:390px){
+  .top-version{display:none}
+  .composer{gap:5px;padding:8px}
+  .send-btn,.stop-btn{width:36px;height:36px}
+  .plus-btn{width:35px;height:36px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
-
-    <div class="brand">
-      <div class="brand-name">ZERO <span>AI</span></div>
-      <button class="icon-btn" id="closeSidebarBtn">×</button>
+    <div class="side-top">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <span>ZERO AI</span>
+      </div>
+      <button class="icon-btn" id="closeSidebar" aria-label="بستن">×</button>
     </div>
 
     <button class="new-chat" id="newChatBtn">
       <span>＋</span>
-      گفت‌وگوی جدید
+      <span>گفتگوی جدید</span>
     </button>
 
-    <div class="search-box">
-      <input id="searchChats" type="search"
-             placeholder="جست‌وجو در گفتگوها...">
-    </div>
-
-    <div class="history-title">گفتگوهای اخیر</div>
+    <div class="side-label">گفتگوهای اخیر</div>
     <div class="chat-list" id="chatList"></div>
 
-    <div class="sidebar-bottom">
-      <div class="profile">
-        <div class="avatar">Z</div>
+    <div class="side-bottom">
+      <div class="profile-row">
+        <div class="profile-avatar">Z</div>
         <div>
-          <strong style="font-size:13px">ZERO AI</strong>
-          <div style="font-size:10px;color:var(--muted)">
-            دستیار هوشمند
-          </div>
+          <div class="profile-name">ZERO AI</div>
+          <div class="profile-sub">دستیار هوشمند شما</div>
         </div>
       </div>
     </div>
-
   </aside>
 
-  <div class="sidebar-backdrop" id="backdrop"></div>
+  <div class="backdrop" id="backdrop"></div>
 
-  <!-- MAIN -->
   <main class="main">
-
     <header class="topbar">
-
-      <div class="topbar-right">
-        <button class="icon-btn mobile-menu" id="mobileMenuBtn">☰</button>
-        <div class="model-name">ZERO AI</div>
-        <div class="model-version">4.0</div>
+      <div class="top-right">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="منو">☰</button>
+        <div class="top-title">ZERO AI <span class="status-dot"></span></div>
       </div>
-
-      <div class="topbar-left">
-        <button class="icon-btn" id="aboutBtn" title="درباره">ⓘ</button>
+      <div class="top-left">
+        <span class="top-version">نسخه 4.0</span>
       </div>
-
     </header>
 
-    <section class="messages" id="messages">
-      <div class="message-list" id="messageList">
-
-        <div class="welcome" id="welcome">
-
-          <div class="welcome-logo">Z</div>
-
-          <h1>چطور می‌تونم کمکت کنم؟</h1>
-
-          <p>
-            از ZERO AI هر چیزی می‌خواهی بپرس.
-          </p>
-
-          <div class="suggestions">
-
-            <button class="suggestion"
-              data-prompt="یک موضوع علمی جالب برایم توضیح بده.">
-              ایده‌های علمی جالب
-            </button>
-
-            <button class="suggestion"
-              data-prompt="در برنامه‌نویسی از کجا شروع کنم؟">
-              یادگیری برنامه‌نویسی
-            </button>
-
-            <button class="suggestion"
-              data-prompt="یک متن حرفه‌ای و جذاب برایم بنویس.">
-              نوشتن متن حرفه‌ای
-            </button>
-
-            <button class="suggestion"
-              data-prompt="یک مسئله ریاضی را مرحله به مرحله حل کن.">
-              حل مسائل ریاضی
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
+    <section class="chat-area" id="chatArea">
+      <div class="chat-inner" id="messages"></div>
     </section>
 
-    <!-- COMPOSER -->
-    <div class="composer-area">
-
-      <div class="composer-wrap">
-
-        <div class="active-tools" id="activeTools"></div>
-
-        <div class="composer" id="composer">
-
-          <div class="tools-menu" id="toolsMenu">
-
-            <button class="tool-option" data-tool="webSearch">
-              <span class="tool-symbol">⌕</span>
-              جست‌وجوی وب
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="tool-wrap">
+          <button class="plus-btn" id="toolsBtn" aria-label="ابزارها">＋</button>
+          <div class="popup tools-menu hidden" id="toolsMenu">
+            <button class="menu-item" data-tool="web">
+              <span class="menu-icon">🌐</span> جست‌وجوی وب
+              <span id="webStatus" style="margin-right:auto"></span>
             </button>
-
-            <button class="tool-option" data-tool="deepThink">
-              <span class="tool-symbol">◈</span>
-              تفکر عمیق
+            <button class="menu-item" data-tool="deep">
+              <span class="menu-icon">🧠</span> تفکر عمیق
+              <span id="deepStatus" style="margin-right:auto"></span>
             </button>
-
-            <button class="tool-option" data-tool="dictionary">
-              <span class="tool-symbol">文</span>
-              لغت‌نامه هوشمند
-            </button>
-
-            <button class="tool-option" data-tool="coding">
-              <span class="tool-symbol">&lt;/&gt;</span>
-              برنامه‌نویسی
-            </button>
-
-            <button class="tool-option" data-tool="writing">
-              <span class="tool-symbol">✎</span>
-              نوشتن
-            </button>
-
+            <div class="menu-separator"></div>
+            <button class="menu-item" data-tool="dictionary"><span class="menu-icon">📖</span> لغت‌نامه هوشمند</button>
+            <button class="menu-item" data-tool="coding"><span class="menu-icon">💻</span> برنامه‌نویسی</button>
+            <button class="menu-item" data-tool="writing"><span class="menu-icon">✍️</span> دستیار نوشتن</button>
           </div>
-
-          <textarea
-            id="messageInput"
-            class="message-input"
-            rows="1"
-            placeholder="پیامت را برای ZERO AI بنویس..."
-          ></textarea>
-
-          <div class="composer-actions">
-
-            <div class="action-right">
-              <button class="plus-btn" id="plusButton"
-                      title="ابزارها">+</button>
-            </div>
-
-            <div class="action-left">
-              <button class="stop-btn" id="stopBtn"
-                      title="توقف">■</button>
-
-              <button class="send-btn" id="sendBtn"
-                      title="ارسال">↑</button>
-            </div>
-
-          </div>
-
         </div>
 
-        <div class="disclaimer">
-          ZERO AI ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن.
-        </div>
+        <textarea id="messageInput" rows="1" placeholder="پیامت را برای ZERO AI بنویس..."></textarea>
 
+        <div class="composer-actions">
+          <button class="send-btn" id="sendBtn" aria-label="ارسال">➤</button>
+          <button class="stop-btn" id="stopBtn" aria-label="توقف">■</button>
+        </div>
       </div>
-
+      <div class="composer-note">ZERO AI ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کن.</div>
     </div>
 
+    <button class="settings-fab" id="settingsBtn" title="تنظیمات">⚙</button>
   </main>
-
 </div>
 
-<!-- SETTINGS BUTTON -->
-<button class="settings-floating-btn" id="settingsBtn"
-        title="تنظیمات" aria-label="تنظیمات">⚙</button>
-
-<!-- SETTINGS MODAL -->
-<div class="modal-overlay" id="settingsModal">
+<!-- SETTINGS -->
+<div class="overlay" id="settingsModal">
   <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">تنظیمات</div>
+      <button class="icon-btn close-modal" data-close="settingsModal">×</button>
+    </div>
 
-    <h2>تنظیمات</h2>
-    <p class="modal-description">
-      محیط ZERO AI را مطابق سلیقه‌ات شخصی‌سازی کن.
-    </p>
-
-    <section class="settings-section">
-      <h3>رنگ محیط</h3>
-
-      <div class="color-grid" id="colorList">
-
-        <button class="color-option" data-color="#10a37f"
-          style="--swatch:#10a37f" aria-label="سبز"></button>
-
-        <button class="color-option" data-color="#3b82f6"
-          style="--swatch:#3b82f6" aria-label="آبی"></button>
-
-        <button class="color-option" data-color="#8b5cf6"
-          style="--swatch:#8b5cf6" aria-label="بنفش"></button>
-
-        <button class="color-option" data-color="#ec4899"
-          style="--swatch:#ec4899" aria-label="صورتی"></button>
-
-        <button class="color-option" data-color="#f97316"
-          style="--swatch:#f97316" aria-label="نارنجی"></button>
-
-        <button class="color-option" data-color="#eab308"
-          style="--swatch:#eab308" aria-label="زرد"></button>
-
-        <button class="color-option" data-color="#06b6d4"
-          style="--swatch:#06b6d4" aria-label="فیروزه‌ای"></button>
-
-        <button class="color-option" data-color="#ef4444"
-          style="--swatch:#ef4444" aria-label="قرمز"></button>
-
+    <div class="setting-section">
+      <div class="setting-label">حالت نمایش</div>
+      <div class="theme-options">
+        <button class="theme-option" data-theme="dark">
+          <span class="theme-preview" style="background:#17191f"></span>
+          تاریک
+        </button>
+        <button class="theme-option" data-theme="light">
+          <span class="theme-preview" style="background:#f7f8fa"></span>
+          روشن
+        </button>
       </div>
-    </section>
+    </div>
 
-    <section class="settings-section">
-      <h3>زبان برنامه</h3>
+    <div class="setting-section">
+      <div class="setting-label">رنگ اصلی</div>
+      <div class="colors" id="colorList"></div>
+    </div>
 
-      <select id="languageSelect" class="language-select">
+    <div class="setting-section">
+      <div class="setting-label">زبان</div>
+      <select class="language-select" id="languageSelect">
         <option value="fa">فارسی</option>
         <option value="en">English</option>
         <option value="ar">العربية</option>
@@ -1102,73 +477,49 @@ button {
         <option value="zh">中文</option>
         <option value="ja">日本語</option>
       </select>
-
-      <div class="settings-note">
-        زبان انتخابی به Worker نیز ارسال می‌شود.
-      </div>
-    </section>
-
-    <div class="settings-footer">
-      <span>ZERO AI</span>
-      <span>نسخه 4.0</span>
     </div>
 
     <div class="modal-actions">
-      <button class="primary-btn" id="closeSettingsBtn">بستن</button>
-    </div>
-
-  </div>
-</div>
-
-<!-- RENAME MODAL -->
-<div class="modal-overlay" id="renameModal">
-  <div class="modal">
-    <h2>تغییر نام گفتگو</h2>
-    <p class="modal-description">نام جدید را وارد کن.</p>
-    <input class="modal-input" id="renameInput"
-           maxlength="70" placeholder="نام گفتگو">
-    <div class="modal-actions">
-      <button class="secondary-btn" id="cancelRenameBtn">انصراف</button>
-      <button class="primary-btn" id="confirmRenameBtn">ذخیره</button>
+      <button class="primary-btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
+      <button class="secondary-btn" data-close="settingsModal">بستن</button>
     </div>
   </div>
 </div>
 
-<!-- DELETE MODAL -->
-<div class="modal-overlay" id="deleteModal">
+<!-- RENAME -->
+<div class="overlay" id="renameModal">
   <div class="modal">
-    <h2>حذف گفتگو</h2>
+    <div class="modal-head">
+      <div class="modal-title">تغییر نام گفتگو</div>
+      <button class="icon-btn close-modal" data-close="renameModal">×</button>
+    </div>
+    <div class="modal-symbol">✎</div>
+    <p class="modal-description">برای این گفتگو یک نام تازه انتخاب کن.</p>
+    <input class="text-input" id="renameInput" maxlength="60" placeholder="نام جدید گفتگو...">
+    <div class="modal-actions">
+      <button class="primary-btn" id="confirmRename">ذخیره تغییرات</button>
+      <button class="secondary-btn" data-close="renameModal">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE -->
+<div class="overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">حذف گفتگو</div>
+      <button class="icon-btn close-modal" data-close="deleteModal">×</button>
+    </div>
+    <div class="modal-symbol delete-symbol">⌫</div>
     <p class="modal-description">
-      آیا از حذف این گفتگو مطمئنی؟
+      مطمئنی می‌خواهی این گفتگو را حذف کنی؟
+      <br>این کار قابل بازگشت نیست.
     </p>
     <div class="modal-actions">
-      <button class="secondary-btn" id="cancelDeleteBtn">انصراف</button>
-      <button class="danger-btn" id="confirmDeleteBtn">حذف گفتگو</button>
+      <button class="primary-btn danger-btn" id="confirmDelete">بله، حذف شود</button>
+      <button class="secondary-btn" data-close="deleteModal">انصراف</button>
     </div>
   </div>
-</div>
-
-<!-- ABOUT MODAL -->
-<div class="modal-overlay" id="aboutModal">
-  <div class="modal">
-    <h2>درباره ZERO AI</h2>
-    <p class="modal-description">
-      ZERO AI یک دستیار هوشمند با قابلیت گفتگو،
-      کمک آموزشی، برنامه‌نویسی، نوشتن و ابزارهای کمکی است.
-    </p>
-    <div style="font-size:12px;color:var(--muted)">
-      نسخه 4.0
-    </div>
-    <div class="modal-actions">
-      <button class="primary-btn" id="closeAboutBtn">بستن</button>
-    </div>
-  </div>
-</div>
-
-<!-- CONTEXT MENU -->
-<div class="context-menu" id="chatContextMenu">
-  <button id="renameChatBtn">✎ تغییر نام</button>
-  <button class="delete-action" id="deleteChatBtn">⌫ حذف گفتگو</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1176,217 +527,427 @@ button {
 <script>
 "use strict";
 
-/* =========================================
-   ZERO AI 4.0 — CORE
-========================================= */
+/* =========================
+   ZERO AI 4.0
+   CONFIGURATION
+========================= */
 
-/* WORKER ADDRESS */
-
-const API_URL =
-  "https://my-ai-brain.ranjgaranhossein.workers.dev/";
-
-const TIMEOUT = 120000;
-
-/* ELEMENTS */
+const API_URL = "https://my-ai-brain.ranjgaranhossein.workers.dev/";
 
 const $ = id => document.getElementById(id);
 
-const sidebar = $("sidebar");
-const backdrop = $("backdrop");
-const chatList = $("chatList");
-const messages = $("messages");
-const messageList = $("messageList");
-const welcome = $("welcome");
+const STORAGE = {
+  chats: "zero_ai_40_chats",
+  settings: "zero_ai_40_settings"
+};
 
-const messageInput = $("messageInput");
-const sendBtn = $("sendBtn");
-const stopBtn = $("stopBtn");
+const COLORS = [
+  "#10a37f", "#3b82f6", "#8b5cf6", "#ec4899",
+  "#f97316", "#eab308", "#06b6d4", "#ef4444"
+];
 
-const plusButton = $("plusButton");
-const toolsMenu = $("toolsMenu");
-const activeTools = $("activeTools");
+const DEFAULT_SETTINGS = {
+  theme: "dark",
+  accent: "#10a37f",
+  language: "fa",
+  webSearch: false,
+  deepThink: false
+};
 
-const settingsModal = $("settingsModal");
-const colorList = $("colorList");
-const languageSelect = $("languageSelect");
+let settings = loadStorage(STORAGE.settings, DEFAULT_SETTINGS);
+let chats = loadStorage(STORAGE.chats, []);
+let activeChatId = null;
+let selectedChatId = null;
+let activeController = null;
+let requestTimedOut = false;
+let toastTimer = null;
 
-const contextMenu = $("chatContextMenu");
+/* =========================
+   STORAGE
+========================= */
 
-/* STORAGE */
-
-const STORAGE_KEY = "zero_ai_40_chats";
-const SETTINGS_KEY = "zero_ai_40_settings";
-
-function readStorage(key, fallback) {
+function loadStorage(key, fallback) {
   try {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
+    return value ? JSON.parse(value) : structuredCloneSafe(fallback);
   } catch {
-    return fallback;
+    return structuredCloneSafe(fallback);
   }
 }
 
-let chats = readStorage(STORAGE_KEY, []);
-let activeChatId = null;
-let selectedChatId = null;
-
-let isGenerating = false;
-let abortController = null;
-let toastTimer = null;
-
-let settings = {
-  color:"#10a37f",
-  language:"fa",
-  theme:"dark",
-  webSearch:false,
-  deepThink:false,
-  ...readStorage(SETTINGS_KEY, {})
-};
+function structuredCloneSafe(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 function saveChats() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  try {
+    localStorage.setItem(STORAGE.chats, JSON.stringify(chats));
+  } catch {
+    showToast("ذخیره گفتگوها با مشکل مواجه شد.");
+  }
 }
 
 function saveSettings() {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  try {
+    localStorage.setItem(STORAGE.settings, JSON.stringify(settings));
+  } catch {
+    showToast("ذخیره تنظیمات انجام نشد.");
+  }
 }
 
 function makeId() {
-  return Date.now().toString(36) +
-    Math.random().toString(36).slice(2,9);
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-/* TOAST */
+/* =========================
+   SETTINGS
+========================= */
 
-function showToast(text) {
-  const toast = $("toast");
-  toast.textContent = text;
-  toast.classList.add("show");
+function applySettings() {
+  document.body.classList.toggle("light", settings.theme === "light");
+  document.documentElement.style.setProperty("--accent", settings.accent);
+  document.documentElement.style.setProperty(
+    "--accent-soft", hexToRgba(settings.accent, .15)
+  );
 
-  clearTimeout(toastTimer);
+  document.querySelectorAll(".theme-option").forEach(button => {
+    button.classList.toggle("active", button.dataset.theme === settings.theme);
+  });
 
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2600);
+  document.querySelectorAll(".color-choice").forEach(button => {
+    button.classList.toggle("active", button.dataset.color === settings.accent);
+  });
+
+  $("languageSelect").value = settings.language || "fa";
 }
 
-/* CHAT HELPERS */
+function hexToRgba(hex, alpha) {
+  const clean = hex.replace("#", "");
+  const number = parseInt(clean, 16);
+  const r = (number >> 16) & 255;
+  const g = (number >> 8) & 255;
+  const b = number & 255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
 
-function getActiveChat() {
+function buildColorChoices() {
+  $("colorList").innerHTML = "";
+  COLORS.forEach(color => {
+    const button = document.createElement("button");
+    button.className = "color-choice";
+    button.type = "button";
+    button.dataset.color = color;
+    button.style.setProperty("--swatch", color);
+    button.title = color;
+    button.addEventListener("click", () => {
+      settings.accent = color;
+      applySettings();
+    });
+    $("colorList").appendChild(button);
+  });
+}
+
+$("settingsBtn").addEventListener("click", () => {
+  applySettings();
+  openModal("settingsModal");
+});
+
+$("saveSettingsBtn").addEventListener("click", () => {
+  settings.language = $("languageSelect").value;
+  saveSettings();
+  applySettings();
+  closeModal("settingsModal");
+  showToast("تنظیمات ذخیره شد.");
+});
+
+document.querySelectorAll(".theme-option").forEach(button => {
+  button.addEventListener("click", () => {
+    settings.theme = button.dataset.theme;
+    applySettings();
+  });
+});
+
+/* =========================
+   CHAT DATA
+========================= */
+
+function currentChat() {
   return chats.find(chat => chat.id === activeChatId) || null;
 }
 
 function createNewChat() {
-
   const chat = {
-    id:makeId(),
-    title:"گفت‌وگوی جدید",
-    messages:[],
-    createdAt:Date.now(),
-    updatedAt:Date.now()
+    id: makeId(),
+    title: "گفتگوی جدید",
+    messages: [],
+    createdAt: Date.now()
   };
 
   chats.unshift(chat);
   activeChatId = chat.id;
+  saveChats();
+  renderChatList();
+  renderMessages();
+  closeSidebar();
+  $("messageInput").focus();
+}
+
+function selectChat(id) {
+  if (activeController) stopGeneration();
+  activeChatId = id;
+  renderChatList();
+  renderMessages();
+  closeSidebar();
+}
+
+function renameChat(id, newName) {
+  const chat = chats.find(item => item.id === id);
+  if (!chat) return;
+
+  const name = newName.trim();
+  if (!name) {
+    showToast("نام گفتگو نمی‌تواند خالی باشد.");
+    return;
+  }
+
+  chat.title = name.slice(0, 60);
+  saveChats();
+  renderChatList();
+  showToast("نام گفتگو تغییر کرد.");
+}
+
+function deleteChat(id) {
+  const index = chats.findIndex(chat => chat.id === id);
+  if (index === -1) return;
+
+  chats.splice(index, 1);
+
+  if (activeChatId === id) {
+    activeChatId = null;
+    if (chats.length) activeChatId = chats[0].id;
+    else {
+      saveChats();
+      createNewChat();
+      return;
+    }
+  }
 
   saveChats();
   renderChatList();
   renderMessages();
-
-  closeSidebar();
-
-  messageInput.focus();
-
-  return chat;
+  showToast("گفتگو حذف شد.");
 }
 
-/* CHAT LIST */
+/* =========================
+   CHAT LIST
+========================= */
 
-function renderChatList(filter = "") {
+function renderChatList() {
+  const list = $("chatList");
+  list.innerHTML = "";
 
-  chatList.replaceChildren();
-
-  const normalized = filter.trim().toLowerCase();
-
-  const filtered = chats.filter(chat =>
-    chat.title.toLowerCase().includes(normalized)
-  );
-
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.style.cssText =
-      "color:var(--muted);font-size:12px;padding:15px 8px";
-    empty.textContent = "گفتگویی پیدا نشد.";
-    chatList.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach(chat => {
-
+  chats.forEach(chat => {
     const item = document.createElement("div");
+    item.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
+    item.dataset.id = chat.id;
 
-    item.className =
-      "chat-item" +
-      (chat.id === activeChatId ? " active" : "");
-
-    const title = document.createElement("span");
+    const title = document.createElement("div");
     title.className = "chat-title";
-    title.textContent = chat.title;
+    title.textContent = chat.title || "گفتگوی جدید";
 
-    const menu = document.createElement("button");
-    menu.className = "chat-menu-btn";
-    menu.textContent = "⋯";
-    menu.title = "گزینه‌های گفتگو";
+    const more = document.createElement("button");
+    more.className = "icon-btn chat-more";
+    more.type = "button";
+    more.textContent = "⋯";
+    more.title = "مدیریت گفتگو";
 
-    item.append(title, menu);
+    item.append(title, more);
 
     item.addEventListener("click", event => {
-      if (event.target === menu) return;
-      openChat(chat.id);
+      if (event.target.closest(".chat-more")) return;
+      selectChat(chat.id);
     });
 
-    menu.addEventListener("click", event => {
+    more.addEventListener("click", event => {
       event.stopPropagation();
-      selectedChatId = chat.id;
-      openContextMenu(menu);
+      showContextMenu(more, chat.id);
     });
 
-    chatList.appendChild(item);
+    list.appendChild(item);
   });
 }
 
-function openChat(id) {
-  activeChatId = id;
-  renderChatList($("searchChats").value);
-  renderMessages();
-  closeSidebar();
+/* =========================
+   CONTEXT MENU
+========================= */
+
+let openContext = null;
+
+function closeContextMenu() {
+  if (openContext) {
+    openContext.remove();
+    openContext = null;
+  }
 }
 
+function showContextMenu(anchor, chatId) {
+  closeContextMenu();
+
+  const menu = document.createElement("div");
+  menu.className = "popup context-menu";
+
+  const rename = document.createElement("button");
+  rename.className = "menu-item";
+  rename.innerHTML = '<span class="menu-icon">✎</span> تغییر نام';
+
+  const remove = document.createElement("button");
+  remove.className = "menu-item danger";
+  remove.innerHTML = '<span class="menu-icon">⌫</span> حذف گفتگو';
+
+  menu.append(rename, remove);
+  anchor.parentElement.appendChild(menu);
+  openContext = menu;
+  selectedChatId = chatId;
+
+  rename.addEventListener("click", event => {
+    event.stopPropagation();
+    const chat = chats.find(item => item.id === selectedChatId);
+    if (!chat) return;
+
+    $("renameInput").value = chat.title;
+    closeContextMenu();
+    openModal("renameModal");
+    setTimeout(() => {
+      $("renameInput").focus();
+      $("renameInput").select();
+    }, 80);
+  });
+
+  remove.addEventListener("click", event => {
+    event.stopPropagation();
+    closeContextMenu();
+    openModal("deleteModal");
+  });
+}
+
+$("confirmRename").addEventListener("click", () => {
+  if (!selectedChatId) return;
+  renameChat(selectedChatId, $("renameInput").value);
+  closeModal("renameModal");
+  selectedChatId = null;
+});
+
+$("renameInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") $("confirmRename").click();
+});
+
+$("confirmDelete").addEventListener("click", () => {
+  if (!selectedChatId) return;
+  deleteChat(selectedChatId);
+  closeModal("deleteModal");
+  selectedChatId = null;
+});
+
+/* =========================
+   MESSAGES UI
+========================= */
+
 function renderMessages() {
+  const container = $("messages");
+  container.innerHTML = "";
 
-  messageList.replaceChildren();
+  const chat = currentChat();
 
-  const chat = getActiveChat();
-
-  if (!chat || !chat.messages.length) {
-    messageList.appendChild(welcome.cloneNode(true));
-    bindSuggestions();
+  if (!chat || chat.messages.length === 0) {
+    container.appendChild(createWelcome());
     return;
   }
 
-  chat.messages.forEach(item => {
-    messageList.appendChild(
-      createMessageElement(item.role, item.content)
-    );
+  chat.messages.forEach(message => {
+    container.appendChild(createMessageElement(message));
   });
 
-  typesetMath();
-
-  messages.scrollTop = messages.scrollHeight;
+  scrollToBottom();
 }
 
-/* SAFE MESSAGE FORMAT */
+function createWelcome() {
+  const welcome = document.createElement("div");
+  welcome.className = "welcome";
 
+  const logo = document.createElement("div");
+  logo.className = "welcome-logo";
+  logo.textContent = "Z";
+
+  const heading = document.createElement("h1");
+  heading.textContent = "سلام! من ZERO AI هستم.";
+
+  const description = document.createElement("p");
+  description.textContent = "چه کاری می‌توانم برایت انجام دهم؟";
+
+  const suggestions = document.createElement("div");
+  suggestions.className = "suggestions";
+
+  const items = [
+    ["📚", "کمک درسی", "یک موضوع درسی را برایم توضیح بده."],
+    ["💻", "برنامه‌نویسی", "در یادگیری برنامه‌نویسی کمکم کن."],
+    ["✍️", "نوشتن و تولید محتوا", "برایم یک متن حرفه‌ای بنویس."],
+    ["💡", "ایده‌پردازی", "چند ایده خلاقانه برای یک پروژه بده."]
+  ];
+
+  items.forEach(([icon, title, prompt]) => {
+    const button = document.createElement("button");
+    button.className = "suggestion";
+
+    const strong = document.createElement("strong");
+    strong.textContent = icon + "  " + title;
+
+    const small = document.createElement("span");
+    small.textContent = prompt;
+
+    button.append(strong, small);
+    button.addEventListener("click", () => {
+      $("messageInput").value = prompt;
+      $("messageInput").focus();
+      autoResizeInput();
+    });
+    suggestions.appendChild(button);
+  });
+
+  welcome.append(logo, heading, description, suggestions);
+  return welcome;
+}
+
+function createMessageElement(message) {
+  const row = document.createElement("div");
+  row.className = "message " + (message.role === "user" ? "user" : "assistant");
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = message.role === "user" ? "ش" : "Z";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const body = document.createElement("div");
+  body.className = "message-body";
+  body.innerHTML = formatMessage(message.content || "");
+
+  content.appendChild(body);
+
+  if (message.sources && message.sources.length) {
+    const sources = document.createElement("div");
+    sources.className = "message-meta";
+    sources.textContent = "منابع: " + message.sources.map(source =>
+      typeof source === "string" ? source : source.title || source.url || ""
+    ).filter(Boolean).join(" | ");
+    content.appendChild(sources);
+  }
+
+  row.append(avatar, content);
+  return row;
+}
+
+/* Escape text before formatting to prevent HTML injection. */
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -1398,725 +959,405 @@ function escapeHTML(value) {
 }
 
 function formatMessage(text) {
-
   let safe = escapeHTML(text);
 
-  safe = safe.replace(
-    /```([\s\S]*?)```/g,
-    (_, code) => "<pre><code>" + code.trim() + "</code></pre>"
+  safe = safe.replace(/```([\s\S]*?)```/g, (match, code) =>
+    "<pre><code>" + code.trim() + "</code></pre>"
   );
 
-  safe = safe.replace(
-    /`([^`\n]+)`/g,
-    "<code>$1</code>"
-  );
+  safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  safe = safe.replace(/^### (.*)$/gm, "<h3>$1</h3>");
+  safe = safe.replace(/^## (.*)$/gm, "<h2>$1</h2>");
+  safe = safe.replace(/^# (.*)$/gm, "<h1>$1</h1>");
 
-  safe = safe.replace(
-    /\*\*(.*?)\*\*/g,
-    "<strong>$1</strong>"
-  );
+  const lines = safe.split("\n");
+  let output = [];
+  let inList = false;
 
-  safe = safe.replace(
-    /\*(.*?)\*/g,
-    "<em>$1</em>"
-  );
-
-  safe = safe.replace(
-    /\n/g,
-    "<br>"
-  );
-
-  return safe;
-}
-
-function createMessageElement(role, content) {
-
-  const element = document.createElement("div");
-
-  element.className = "message " + role;
-
-  const avatar = document.createElement("div");
-  avatar.className = "message-avatar";
-  avatar.textContent = role === "user" ? "ش" : "Z";
-
-  const body = document.createElement("div");
-  body.className = "message-body";
-
-  const contentElement = document.createElement("div");
-  contentElement.className = "message-content";
-  contentElement.innerHTML = formatMessage(content);
-
-  body.appendChild(contentElement);
-  element.append(avatar, body);
-
-  return element;
-}
-
-function bindSuggestions() {
-  messageList.querySelectorAll(".suggestion").forEach(button => {
-    button.addEventListener("click", () => {
-      messageInput.value = button.dataset.prompt || "";
-      messageInput.focus();
-      autoResize();
-    });
-  });
-}
-
-function typesetMath() {
-  if (window.MathJax?.typesetPromise) {
-    window.MathJax.typesetPromise([messageList]).catch(error => {
-      console.warn("MathJax:", error);
-    });
-  }
-}
-
-/* CONTEXT MENU */
-
-function openContextMenu(button) {
-  const rect = button.getBoundingClientRect();
-
-  contextMenu.style.top =
-    Math.min(rect.bottom + 5, window.innerHeight - 100) + "px";
-
-  contextMenu.style.left =
-    Math.max(8, rect.left - 125) + "px";
-
-  contextMenu.classList.add("open");
-}
-
-function closeContextMenu() {
-  contextMenu.classList.remove("open");
-}
-
-/* RENAME */
-
-function openRenameModal() {
-
-  const chat = chats.find(item => item.id === selectedChatId);
-  if (!chat) return;
-
-  $("renameInput").value = chat.title;
-  $("renameModal").classList.add("open");
-
-  closeContextMenu();
-
-  setTimeout(() => $("renameInput").focus(), 50);
-}
-
-function confirmRename() {
-
-  const chat = chats.find(item => item.id === selectedChatId);
-  const title = $("renameInput").value.trim();
-
-  if (!chat || !title) {
-    showToast("نام گفتگو را وارد کن.");
-    return;
-  }
-
-  chat.title = title.slice(0,70);
-  chat.updatedAt = Date.now();
-
-  saveChats();
-  renderChatList($("searchChats").value);
-
-  $("renameModal").classList.remove("open");
-
-  showToast("نام گفتگو تغییر کرد.");
-}
-
-/* DELETE */
-
-function openDeleteModal() {
-  $("deleteModal").classList.add("open");
-  closeContextMenu();
-}
-
-function confirmDelete() {
-
-  chats = chats.filter(chat => chat.id !== selectedChatId);
-
-  if (activeChatId === selectedChatId) {
-    activeChatId = null;
-  }
-
-  saveChats();
-
-  $("deleteModal").classList.remove("open");
-
-  if (!activeChatId) {
-    if (chats.length) {
-      activeChatId = chats[0].id;
+  for (const line of lines) {
+    if (/^\s*[-*]\s+/.test(line)) {
+      if (!inList) {
+        output.push("<ul>");
+        inList = true;
+      }
+      output.push("<li>" + line.replace(/^\s*[-*]\s+/, "") + "</li>");
     } else {
-      createNewChat();
+      if (inList) {
+        output.push("</ul>");
+        inList = false;
+      }
+      if (line.trim()) output.push("<p>" + line + "</p>");
     }
   }
 
+  if (inList) output.push("</ul>");
+  return output.join("");
+}
+
+function scrollToBottom() {
+  const area = $("chatArea");
+  requestAnimationFrame(() => area.scrollTop = area.scrollHeight);
+}
+
+function showTyping() {
+  const row = document.createElement("div");
+  row.className = "message assistant";
+  row.id = "typingIndicator";
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = "Z";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.innerHTML = "<i></i><i></i><i></i>";
+
+  content.appendChild(typing);
+  row.append(avatar, content);
+  $("messages").appendChild(row);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  $("typingIndicator")?.remove();
+}
+
+/* =========================
+   TOOLS
+========================= */
+
+function updateToolStatus() {
+  $("webStatus").textContent = settings.webSearch ? "✓" : "";
+  $("deepStatus").textContent = settings.deepThink ? "✓" : "";
+
+  document.querySelector('[data-tool="web"]')
+    ?.classList.toggle("selected", settings.webSearch);
+  document.querySelector('[data-tool="deep"]')
+    ?.classList.toggle("selected", settings.deepThink);
+}
+
+$("toolsBtn").addEventListener("click", event => {
+  event.stopPropagation();
+  $("toolsMenu").classList.toggle("hidden");
+  updateToolStatus();
+});
+
+$("toolsMenu").addEventListener("click", event => {
+  const button = event.target.closest("[data-tool]");
+  if (!button) return;
+
+  const tool = button.dataset.tool;
+
+  if (tool === "web") {
+    settings.webSearch = !settings.webSearch;
+    saveSettings();
+    updateToolStatus();
+    showToast(settings.webSearch ? "جست‌وجوی وب فعال شد." : "جست‌وجوی وب غیرفعال شد.");
+  } else if (tool === "deep") {
+    settings.deepThink = !settings.deepThink;
+    saveSettings();
+    updateToolStatus();
+    showToast(settings.deepThink ? "تفکر عمیق فعال شد." : "تفکر عمیق غیرفعال شد.");
+  } else {
+    const prompts = {
+      dictionary: "در نقش یک لغت‌نامه هوشمند عمل کن. معنی، کاربرد و مثال واژه زیر را توضیح بده:\n",
+      coding: "در نقش یک دستیار حرفه‌ای برنامه‌نویسی عمل کن. کدها را دقیق و مرحله‌به‌مرحله توضیح بده:\n",
+      writing: "در نقش یک دستیار حرفه‌ای نویسندگی عمل کن. متن زیر را با نگارش مناسب آماده کن:\n"
+    };
+    $("messageInput").value = prompts[tool] || "";
+    $("messageInput").focus();
+    autoResizeInput();
+  }
+
+  $("toolsMenu").classList.add("hidden");
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".tool-wrap")) {
+    $("toolsMenu").classList.add("hidden");
+  }
+  if (!event.target.closest(".chat-item")) {
+    closeContextMenu();
+  }
+});
+
+/* =========================
+   SEND MESSAGE
+========================= */
+
+async function sendMessage() {
+  if (activeController) return;
+
+  const input = $("messageInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!currentChat()) createNewChat();
+
+  const chat = currentChat();
+  if (!chat) return;
+
+  const userMessage = {
+    role: "user",
+    content: text,
+    time: Date.now()
+  };
+
+  chat.messages.push(userMessage);
+
+  if (chat.messages.filter(item => item.role === "user").length === 1) {
+    chat.title = text.length > 32 ? text.slice(0, 32) + "…" : text;
+  }
+
+  input.value = "";
+  autoResizeInput();
+  saveChats();
   renderChatList();
   renderMessages();
 
-  showToast("گفتگو حذف شد.");
-}
+  const history = chat.messages
+    .slice(0, -1)
+    .slice(-12)
+    .map(message => ({
+      role: message.role,
+      content: message.content
+    }));
 
-/* TOOLS */
+  activeController = new AbortController();
+  requestTimedOut = false;
+  const controller = activeController;
 
-function renderActiveTools() {
+  $("sendBtn").style.display = "none";
+  $("stopBtn").style.display = "grid";
+  showTyping();
 
-  activeTools.replaceChildren();
+  const timeoutId = setTimeout(() => {
+    requestTimedOut = true;
+    controller.abort();
+  }, 90000);
 
-  const labels = {
-    webSearch:"جست‌وجوی وب",
-    deepThink:"تفکر عمیق"
-  };
+  try {
+    const payload = {
+      message: text,
+      history,
+      language: settings.language,
+      webSearch: settings.webSearch,
+      search: settings.webSearch,
+      deepThinking: settings.deepThink,
+      deepThink: settings.deepThink
+    };
 
-  Object.entries(labels).forEach(([key,label]) => {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
 
-    if (!settings[key]) return;
+    if (!response.ok) {
+      throw new Error("خطای سرور: " + response.status);
+    }
 
-    const chip = document.createElement("span");
-    chip.className = "tool-chip";
-    chip.textContent = label;
+    const data = await response.json();
 
-    activeTools.appendChild(chip);
-  });
+    const answer =
+      data.reply ??
+      data.response ??
+      data.answer ??
+      data.message ??
+      data.result?.response ??
+      data.result?.output;
 
-  document.querySelectorAll("[data-tool]").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      Boolean(settings[button.dataset.tool])
-    );
-  });
-}
+    if (typeof answer !== "string" || !answer.trim()) {
+      throw new Error(data.error || "پاسخ معتبری از سرور دریافت نشد.");
+    }
 
-function toggleToolsMenu() {
-  toolsMenu.classList.toggle("open");
-}
+    if (activeChatId !== chat.id) {
+      // Keep the answer in its original conversation.
+    }
 
-function selectTool(key) {
+    chat.messages.push({
+      role: "assistant",
+      content: answer,
+      sources: data.sources || data.citations || [],
+      time: Date.now()
+    });
 
-  if (key === "webSearch" || key === "deepThink") {
+    saveChats();
 
-    settings[key] = !settings[key];
+  } catch (error) {
+    let errorMessage = "متأسفانه در دریافت پاسخ مشکلی پیش آمد.";
 
-    saveSettings();
-    renderActiveTools();
+    if (error.name === "AbortError") {
+      errorMessage = requestTimedOut
+        ? "زمان دریافت پاسخ به پایان رسید. دوباره تلاش کن."
+        : "درخواست متوقف شد.";
+    } else if (error instanceof TypeError) {
+      errorMessage = "ارتباط با سرور برقرار نشد. اتصال اینترنت و تنظیمات Worker را بررسی کن.";
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
 
-    return;
+    if (error.name !== "AbortError" || requestTimedOut) {
+      chat.messages.push({
+        role: "assistant",
+        content: errorMessage,
+        time: Date.now()
+      });
+      saveChats();
+    }
+
+  } finally {
+    clearTimeout(timeoutId);
+    if (activeController === controller) {
+      activeController = null;
+    }
+
+    removeTyping();
+    $("sendBtn").style.display = "grid";
+    $("stopBtn").style.display = "none";
+
+    renderChatList();
+    if (activeChatId === chat.id) renderMessages();
   }
-
-  const prompts = {
-    dictionary:"لطفاً معنی، کاربرد و مثال‌های این واژه را توضیح بده: ",
-    coding:"در زمینه برنامه‌نویسی کمکم کن: ",
-    writing:"در نوشتن یک متن حرفه‌ای کمکم کن: "
-  };
-
-  messageInput.value =
-    (prompts[key] || "") + messageInput.value;
-
-  messageInput.focus();
-  autoResize();
-
-  toolsMenu.classList.remove("open");
 }
 
-/* SETTINGS */
-
-function applySettings() {
-
-  document.documentElement.style.setProperty(
-    "--accent",
-    settings.color
-  );
-
-  document.body.classList.toggle(
-    "light",
-    settings.theme === "light"
-  );
-
-  languageSelect.value = settings.language;
-
-  colorList.querySelectorAll(".color-option").forEach(button => {
-
-    const selected =
-      button.dataset.color.toLowerCase() ===
-      settings.color.toLowerCase();
-
-    button.classList.toggle("active", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
-
-  renderActiveTools();
+function stopGeneration() {
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
 }
 
-function setColor(color) {
+$("sendBtn").addEventListener("click", sendMessage);
+$("stopBtn").addEventListener("click", stopGeneration);
 
-  settings.color = color;
+$("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
 
-  saveSettings();
-  applySettings();
+function autoResizeInput() {
+  const input = $("messageInput");
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 170) + "px";
 }
 
-function setLanguage(language) {
+$("messageInput").addEventListener("input", autoResizeInput);
 
-  settings.language = language;
-
-  saveSettings();
-
-  showToast("زبان انتخاب شد.");
-}
-
-/* SIDEBAR */
+/* =========================
+   SIDEBAR
+========================= */
 
 function openSidebar() {
-  sidebar.classList.add("open");
-  backdrop.classList.add("open");
+  $("sidebar").classList.add("open");
+  $("backdrop").classList.add("show");
 }
 
 function closeSidebar() {
-  sidebar.classList.remove("open");
-  backdrop.classList.remove("open");
+  $("sidebar").classList.remove("open");
+  $("backdrop").classList.remove("show");
 }
 
-/* INPUT */
+$("mobileMenu").addEventListener("click", openSidebar);
+$("closeSidebar").addEventListener("click", closeSidebar);
+$("backdrop").addEventListener("click", closeSidebar);
+$("newChatBtn").addEventListener("click", createNewChat);
 
-function autoResize() {
-  messageInput.style.height = "auto";
-  messageInput.style.height =
-    Math.min(messageInput.scrollHeight,180) + "px";
+/* =========================
+   MODALS
+========================= */
+
+function openModal(id) {
+  $(id).classList.add("open");
 }
 
-/* WORKER HISTORY */
-
-function getHistory(chat) {
-  return chat.messages.slice(0,-1).slice(-20).map(item => ({
-    role:item.role,
-    content:item.content
-  }));
+function closeModal(id) {
+  $(id).classList.remove("open");
 }
 
-function extractAnswer(data) {
-
-  if (typeof data === "string") return data;
-
-  const answers = [
-    data?.reply,
-    data?.response,
-    data?.answer,
-    data?.message,
-    data?.choices?.[0]?.message?.content
-  ];
-
-  return answers.find(
-    item => typeof item === "string" && item.trim()
-  ) || "";
-}
-
-async function readWorkerResponse(response) {
-
-  const text = await response.text();
-
-  if (!text) {
-    throw new Error("پاسخ سرور خالی است.");
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error("پاسخ Worker فرمت JSON معتبر ندارد.");
-  }
-}
-
-/* SOURCES */
-
-function addSources(element, sources) {
-
-  if (!Array.isArray(sources) || !sources.length) return;
-
-  const body = element.querySelector(".message-body");
-
-  const section = document.createElement("div");
-  section.style.cssText =
-    "margin-top:15px;padding-top:10px;border-top:1px solid var(--border)";
-
-  const title = document.createElement("strong");
-  title.textContent = "منابع";
-  section.appendChild(title);
-
-  sources.slice(0,8).forEach(source => {
-
-    const url = typeof source === "string"
-      ? source
-      : source.url || source.link;
-
-    const label = typeof source === "string"
-      ? source
-      : source.title || url;
-
-    if (!url) return;
-
-    try {
-
-      const parsed = new URL(url);
-
-      if (!["http:","https:"].includes(parsed.protocol)) return;
-
-      const link = document.createElement("a");
-      link.href = parsed.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = label;
-
-      link.style.display = "block";
-      link.style.fontSize = "12px";
-      link.style.marginTop = "7px";
-
-      section.appendChild(link);
-
-    } catch {
-      // Invalid URL is ignored.
-    }
-  });
-
-  body.appendChild(section);
-}
-
-/* GENERATING STATE */
-
-function setGenerating(value) {
-
-  isGenerating = value;
-
-  sendBtn.style.display = value ? "none" : "inline-flex";
-  stopBtn.style.display = value ? "inline-flex" : "none";
-
-  messageInput.disabled = value;
-  plusButton.disabled = value;
-
-}
-
-/* SEND MESSAGE */
-
-window.sendMessage = async function() {
-
-  if (isGenerating) return;
-
-  const userText = messageInput.value.trim();
-
-  if (!userText) return;
-
-  let chat = getActiveChat();
-
-  if (!chat) {
-    chat = createNewChat();
-  }
-
-  chat.messages.push({
-    role:"user",
-    content:userText
-  });
-
-  if (chat.messages.filter(item => item.role === "user").length === 1) {
-    chat.title = userText.slice(0,45);
-  }
-
-  chat.updatedAt = Date.now();
-
-  messageInput.value = "";
-  autoResize();
-
-  saveChats();
-  renderChatList();
-  renderMessages();
-
-  const history = getHistory(chat);
-
-  const payload = {
-    message:userText,
-    history,
-    language:settings.language || "fa",
-
-    webSearch:Boolean(settings.webSearch),
-    search:Boolean(settings.webSearch),
-
-    deepThinking:Boolean(settings.deepThink),
-    deepThink:Boolean(settings.deepThink)
-  };
-
-  const controller = new AbortController();
-  abortController = controller;
-
-  let timeoutId;
-
-  setGenerating(true);
-
-  const loading = document.createElement("div");
-  loading.className = "message assistant";
-  loading.innerHTML = `
-    <div class="message-avatar">Z</div>
-    <div class="message-body" style="color:var(--muted)">
-      ZERO AI در حال فکر کردن است...
-    </div>
-  `;
-
-  messageList.appendChild(loading);
-  messages.scrollTop = messages.scrollHeight;
-
-  try {
-
-    timeoutId = setTimeout(() => {
-      controller.abort();
-    },TIMEOUT);
-
-    const response = await fetch(API_URL,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Accept":"application/json"
-      },
-      body:JSON.stringify(payload),
-      signal:controller.signal,
-      cache:"no-store",
-      credentials:"omit"
-    });
-
-    const data = await readWorkerResponse(response);
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || data.message || "خطای سرور: " + response.status
-      );
-    }
-
-    if (data.success === false) {
-      throw new Error(data.error || data.message || "خطای Worker");
-    }
-
-    const answer = extractAnswer(data);
-
-    if (!answer.trim()) {
-      throw new Error("پاسخ هوش مصنوعی خالی است.");
-    }
-
-    loading.remove();
-
-    const answerElement =
-      createMessageElement("assistant",answer);
-
-    messageList.appendChild(answerElement);
-
-    chat.messages.push({
-      role:"assistant",
-      content:answer
-    });
-
-    chat.updatedAt = Date.now();
-
-    saveChats();
-    renderChatList();
-
-    addSources(answerElement,data.sources);
-
-    typesetMath();
-
-    messages.scrollTop = messages.scrollHeight;
-
-  } catch(error) {
-
-    loading.remove();
-
-    let errorText;
-
-    if (error.name === "AbortError") {
-      errorText = "درخواست متوقف شد یا زمان پاسخ‌گویی تمام شد.";
-    } else if (error instanceof TypeError) {
-      errorText =
-        "ارتباط با Worker برقرار نشد. اینترنت، CORS و دسترسی Worker را بررسی کن.";
-    } else {
-      errorText = "خطا: " + error.message;
-    }
-
-    messageList.appendChild(
-      createMessageElement("assistant",errorText)
-    );
-
-    messages.scrollTop = messages.scrollHeight;
-
-    console.error("ZERO AI Error:",error);
-
-  } finally {
-
-    clearTimeout(timeoutId);
-
-    if (abortController === controller) {
-      abortController = null;
-      setGenerating(false);
-    }
-  }
-};
-
-/* STOP */
-
-function stopGeneration() {
-  if (abortController) {
-    abortController.abort();
-    showToast("درخواست متوقف شد.");
-  }
-}
-
-/* EVENT LISTENERS */
-
-$("newChatBtn").addEventListener("click",createNewChat);
-
-$("sendBtn").addEventListener("click",window.sendMessage);
-
-$("stopBtn").addEventListener("click",stopGeneration);
-
-$("plusButton").addEventListener("click",event => {
-  event.stopPropagation();
-  toggleToolsMenu();
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => closeModal(button.dataset.close));
 });
 
-document.querySelectorAll("[data-tool]").forEach(button => {
-  button.addEventListener("click",() => {
-    selectTool(button.dataset.tool);
+document.querySelectorAll(".overlay").forEach(overlay => {
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeModal(overlay.id);
   });
 });
 
-messageInput.addEventListener("input",autoResize);
-
-messageInput.addEventListener("keydown",event => {
-
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    window.sendMessage();
-  }
-
-});
-
-$("searchChats").addEventListener("input",event => {
-  renderChatList(event.target.value);
-});
-
-$("mobileMenuBtn").addEventListener("click",openSidebar);
-$("closeSidebarBtn").addEventListener("click",closeSidebar);
-backdrop.addEventListener("click",closeSidebar);
-
-/* SETTINGS EVENTS */
-
-$("settingsBtn").addEventListener("click",() => {
-  settingsModal.classList.add("open");
-});
-
-$("closeSettingsBtn").addEventListener("click",() => {
-  settingsModal.classList.remove("open");
-});
-
-settingsModal.addEventListener("click",event => {
-  if (event.target === settingsModal) {
-    settingsModal.classList.remove("open");
-  }
-});
-
-colorList.addEventListener("click",event => {
-
-  const button = event.target.closest(".color-option");
-  if (!button) return;
-
-  setColor(button.dataset.color);
-});
-
-languageSelect.addEventListener("change",event => {
-  setLanguage(event.target.value);
-});
-
-/* RENAME / DELETE EVENTS */
-
-$("renameChatBtn").addEventListener("click",openRenameModal);
-
-$("deleteChatBtn").addEventListener("click",openDeleteModal);
-
-$("confirmRenameBtn").addEventListener("click",confirmRename);
-
-$("cancelRenameBtn").addEventListener("click",() => {
-  $("renameModal").classList.remove("open");
-});
-
-$("confirmDeleteBtn").addEventListener("click",confirmDelete);
-
-$("cancelDeleteBtn").addEventListener("click",() => {
-  $("deleteModal").classList.remove("open");
-});
-
-/* ABOUT */
-
-$("aboutBtn").addEventListener("click",() => {
-  $("aboutModal").classList.add("open");
-});
-
-$("closeAboutBtn").addEventListener("click",() => {
-  $("aboutModal").classList.remove("open");
-});
-
-/* CLOSE MENUS */
-
-document.addEventListener("click",event => {
-
-  if (
-    !toolsMenu.contains(event.target) &&
-    event.target !== plusButton
-  ) {
-    toolsMenu.classList.remove("open");
-  }
-
-  if (
-    !contextMenu.contains(event.target) &&
-    !event.target.closest(".chat-menu-btn")
-  ) {
-    closeContextMenu();
-  }
-
-});
-
-/* KEYBOARD */
-
-document.addEventListener("keydown",event => {
-
+document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
-
-    closeContextMenu();
-    closeSidebar();
-
-    document.querySelectorAll(".modal-overlay").forEach(modal => {
+    document.querySelectorAll(".overlay.open").forEach(modal => {
       modal.classList.remove("open");
     });
-
-    toolsMenu.classList.remove("open");
+    closeContextMenu();
+    $("toolsMenu").classList.add("hidden");
+    closeSidebar();
   }
-
 });
 
-/* INITIALIZATION */
+/* =========================
+   TOAST
+========================= */
+
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+/* =========================
+   INITIALIZATION
+========================= */
 
 function initializeZERO() {
+  if (!Array.isArray(chats)) chats = [];
 
-  applySettings();
+  chats = chats.filter(chat =>
+    chat && typeof chat.id === "string" && Array.isArray(chat.messages)
+  );
 
-  if (!chats.length) {
-    createNewChat();
-  } else {
-    chats.sort((a,b) => b.updatedAt - a.updatedAt);
-    activeChatId = chats[0].id;
-    renderChatList();
-    renderMessages();
+  if (!settings || typeof settings !== "object") {
+    settings = structuredCloneSafe(DEFAULT_SETTINGS);
   }
 
-  console.log("ZERO AI 4.0 is ready.");
+  settings = {...DEFAULT_SETTINGS, ...settings};
 
+  buildColorChoices();
+  applySettings();
+  updateToolStatus();
+
+  if (chats.length) {
+    activeChatId = chats[0].id;
+  } else {
+    const firstChat = {
+      id: makeId(),
+      title: "گفتگوی جدید",
+      messages: [],
+      createdAt: Date.now()
+    };
+    chats.push(firstChat);
+    activeChatId = firstChat.id;
+    saveChats();
+  }
+
+  renderChatList();
+  renderMessages();
 }
 
 initializeZERO();
-
 </script>
-
 </body>
 </html>
 ```
