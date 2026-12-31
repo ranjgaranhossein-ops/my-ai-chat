@@ -1,2468 +1,664 @@
-<!DOCTYPE html>  <html lang="fa" dir="rtl">  <head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  
-<meta name="theme-color" content="#111318">  <title>ZERO AI 3.1</title>  <script>  
-window.MathJax = {  
-  tex: {  
-    inlineMath: [['\','\']],  
-    displayMath: [['\','\']]  
-  },  
-  options: {  
-    skipHtmlTags: ['script','noscript','style','textarea','pre','code']  
-  },  
-  startup: {  
-    typeset: false  
-  }  
-};  
-</script>  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>  <style>  
-:root {  
-  --accent:#10a37f;  
-  --bg:#111318;  
-  --panel:#191c24;  
-  --panel2:#222632;  
-  --text:#f4f4f5;  
-  --muted:#a1a1aa;  
-  --border:#303440;  
-  --user:#303044;  
-  --danger:#e05265;  
-  --shadow:0 12px 40px #0005;  
-}  
-  
-* {  
-  box-sizing:border-box;  
-  -webkit-tap-highlight-color:transparent;  
-}  
-  
-body {  
-  margin:0;  
-  background:var(--bg);  
-  color:var(--text);  
-  font-family:Tahoma,Arial,sans-serif;  
-  height:100dvh;  
-  overflow:hidden;  
-  transition:background .2s,color .2s;  
-}  
-  
-button,input,textarea,select {  
-  font:inherit;  
-}  
-  
-button {  
-  cursor:pointer;  
-  touch-action:manipulation;  
-}  
-  
-button:focus-visible,  
-input:focus-visible,  
-textarea:focus-visible,  
-select:focus-visible {  
-  outline:2px solid var(--accent);  
-  outline-offset:3px;  
-}  
-  
-/* SIDEBAR */  
-  
-.app {  
-  display:flex;  
-  width:100%;  
-  height:100dvh;  
-}  
-  
-.sidebar {  
-  width:285px;  
-  min-width:285px;  
-  background:#171920;  
-  border-left:1px solid var(--border);  
-  display:flex;  
-  flex-direction:column;  
-  z-index:30;  
-  transition:transform .25s,background .2s;  
-}  
-  
-.sidebar-top {  
-  padding:18px 14px;  
-}  
-  
-.brand {  
-  display:flex;  
-  align-items:center;  
-  gap:12px;  
-  font-size:22px;  
-  font-weight:bold;  
-  margin-bottom:25px;  
-}  
-  
-.logo {  
-  width:43px;  
-  height:43px;  
-  border-radius:14px;  
-  background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent),#000 25%));  
-  display:grid;  
-  place-items:center;  
-  font-size:24px;  
-  color:white;  
-  box-shadow:0 5px 18px color-mix(in srgb,var(--accent),transparent 65%);  
-}  
-  
-.new-chat {  
-  width:100%;  
-  min-height:48px;  
-  padding:12px;  
-  background:var(--panel2);  
-  color:var(--text);  
-  border:1px solid var(--border);  
-  border-radius:13px;  
-  text-align:right;  
-  transition:.2s;  
-}  
-  
-.new-chat:hover {  
-  border-color:var(--accent);  
-  background:color-mix(in srgb,var(--accent),var(--panel2) 90%);  
-}  
-  
-.sidebar-label {  
-  color:var(--muted);  
-  font-size:12px;  
-  padding:12px 18px;  
-}  
-  
-.chat-list {  
-  flex:1;  
-  overflow-y:auto;  
-  padding:8px;  
-}  
-  
-.chat-item {  
-  display:flex;  
-  align-items:center;  
-  position:relative;  
-  padding:10px;  
-  min-height:48px;  
-  border-radius:11px;  
-  gap:8px;  
-  margin-bottom:5px;  
-  cursor:pointer;  
-  border:1px solid transparent;  
-}  
-  
-.chat-item:hover,  
-.chat-item.active {  
-  background:var(--panel2);  
-}  
-  
-.chat-item.active {  
-  border-color:color-mix(in srgb,var(--accent),transparent 70%);  
-}  
-  
-.chat-name {  
-  flex:1;  
-  min-width:0;  
-  overflow:hidden;  
-  white-space:nowrap;  
-  text-overflow:ellipsis;  
-  font-size:13px;  
-}  
-  
-.more-btn {  
-  border:0;  
-  background:transparent;  
-  color:var(--muted);  
-  font-size:23px;  
-  width:38px;  
-  height:38px;  
-  min-width:38px;  
-  border-radius:9px;  
-}  
-  
-.more-btn:hover {  
-  background:var(--panel);  
-  color:var(--text);  
-}  
-  
-.chat-menu {  
-  position:absolute;  
-  top:43px;  
-  inset-inline-end:5px;  
-  z-index:80;  
-  width:180px;  
-  padding:6px;  
-  background:var(--panel);  
-  border:1px solid var(--border);  
-  border-radius:12px;  
-  box-shadow:var(--shadow);  
-}  
-  
-.chat-menu button {  
-  width:100%;  
-  border:0;  
-  background:transparent;  
-  color:var(--text);  
-  text-align:start;  
-  padding:12px;  
-  border-radius:8px;  
-  font-size:13px;  
-}  
-  
-.chat-menu button:hover {  
-  background:var(--panel2);  
-}  
-  
-.chat-menu .delete-option {  
-  color:#ff7182;  
-}  
-  
-.sidebar-bottom {  
-  padding:12px;  
-  border-top:1px solid var(--border);  
-}  
-  
-.settings-button {  
-  width:100%;  
-  min-height:46px;  
-  padding:12px;  
-  border:0;  
-  background:transparent;  
-  color:var(--text);  
-  text-align:right;  
-  border-radius:11px;  
-}  
-  
-.settings-button:hover {  
-  background:var(--panel2);  
-}  
-  
-/* MAIN */  
-  
-.main {  
-  flex:1;  
-  min-width:0;  
-  display:flex;  
-  flex-direction:column;  
-  position:relative;  
-}  
-  
-.topbar {  
-  height:66px;  
-  min-height:66px;  
-  display:flex;  
-  align-items:center;  
-  justify-content:space-between;  
-  padding:0 18px;  
-  border-bottom:1px solid var(--border);  
-}  
-  
-.top-left,  
-.top-right {  
-  display:flex;  
-  align-items:center;  
-  gap:12px;  
-}  
-  
-.top-title {  
-  font-weight:bold;  
-  font-size:17px;  
-}  
-  
-.model-label {  
-  color:var(--muted);  
-  font-size:11px;  
-  margin-top:4px;  
-}  
-  
-.icon-btn {  
-  width:43px;  
-  height:43px;  
-  border:1px solid var(--border);  
-  background:var(--panel);  
-  color:var(--text);  
-  border-radius:12px;  
-  transition:.18s;  
-}  
-  
-.icon-btn:active {  
-  transform:scale(.94);  
-}  
-  
-/* CHAT AREA */  
-  
-.chat-area {  
-  flex:1;  
-  overflow-y:auto;  
-  padding:25px 18px;  
-  scroll-behavior:smooth;  
-}  
-  
-.messages {  
-  width:100%;  
-  max-width:850px;  
-  margin:auto;  
-}  
-  
-.welcome {  
-  min-height:65%;  
-  display:flex;  
-  flex-direction:column;  
-  align-items:center;  
-  justify-content:center;  
-  text-align:center;  
-  padding:30px 10px;  
-}  
-  
-.welcome-logo {  
-  width:82px;  
-  height:82px;  
-  background:var(--accent);  
-  border-radius:25px;  
-  display:grid;  
-  place-items:center;  
-  font-size:41px;  
-  font-weight:bold;  
-  margin-bottom:20px;  
-  box-shadow:0 10px 35px color-mix(in srgb,var(--accent),transparent 70%);  
-}  
-  
-.welcome h1 {  
-  font-size:28px;  
-  margin:8px 0;  
-}  
-  
-.welcome p {  
-  color:var(--muted);  
-  font-size:14px;  
-  line-height:2;  
-}  
-  
-.suggestions {  
-  display:flex;  
-  flex-wrap:wrap;  
-  justify-content:center;  
-  gap:10px;  
-  margin-top:20px;  
-}  
-  
-.suggestion {  
-  padding:12px 15px;  
-  background:var(--panel);  
-  color:var(--text);  
-  border:1px solid var(--border);  
-  border-radius:12px;  
-  transition:.2s;  
-}  
-  
-.suggestion:hover {  
-  border-color:var(--accent);  
-  transform:translateY(-2px);  
-}  
-  
-/* MESSAGES */  
-  
-.message {  
-  display:flex;  
-  gap:12px;  
-  margin:25px 0;  
-  align-items:flex-start;  
-}  
-  
-.avatar {  
-  width:37px;  
-  height:37px;  
-  min-width:37px;  
-  background:var(--panel2);  
-  border-radius:12px;  
-  display:grid;  
-  place-items:center;  
-  font-weight:bold;  
-}  
-  
-.message.user .avatar {  
-  background:var(--accent);  
-  color:white;  
-}  
-  
-.message-content {  
-  flex:1;  
-  min-width:0;  
-  font-size:14px;  
-  line-height:2;  
-  overflow-wrap:anywhere;  
-  white-space:pre-wrap;  
-}  
-  
-.message.user .message-content {  
-  background:var(--user);  
-  padding:10px 15px;  
-  border-radius:13px;  
-  max-width:100%;  
-}  
-  
-.message-content pre {  
-  direction:ltr;  
-  text-align:left;  
-  white-space:pre-wrap;  
-  overflow-x:auto;  
-  background:#080a10;  
-  border:1px solid var(--border);  
-  padding:15px;  
-  border-radius:12px;  
-}  
-  
-.message-content code {  
-  background:var(--panel2);  
-  padding:3px 5px;  
-  border-radius:5px;  
-}  
-  
-.message-content mjx-container {  
-  max-width:100%;  
-  overflow-x:auto;  
-}  
-  
-.message-actions {  
-  display:flex;  
-  flex-wrap:wrap;  
-  gap:7px;  
-  margin-top:10px;  
-}  
-  
-.message-actions button {  
-  background:var(--panel);  
-  color:var(--muted);  
-  border:1px solid var(--border);  
-  border-radius:9px;  
-  padding:8px 12px;  
-  font-size:11px;  
-}  
-  
-.message-actions button:active {  
-  transform:scale(.96);  
-}  
-  
-/* COMPOSER */  
-  
-.composer-area {  
-  padding:10px 18px 15px;  
-}  
-  
-.composer {  
-  max-width:850px;  
-  margin:auto;  
-  display:flex;  
-  align-items:flex-end;  
-  gap:9px;  
-  padding:10px;  
-  background:var(--panel);  
-  border:1px solid var(--border);  
-  border-radius:19px;  
-  transition:border-color .2s,box-shadow .2s;  
-}  
-  
-.composer:focus-within {  
-  border-color:var(--accent);  
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent),transparent 90%);  
-}  
-  
-#messageInput {  
-  flex:1;  
-  min-width:0;  
-  min-height:46px;  
-  max-height:150px;  
-  resize:none;  
-  background:transparent;  
-  border:0;  
-  outline:0;  
-  color:var(--text);  
-  padding:10px 5px;  
-  line-height:1.8;  
-}  
-  
-#messageInput::placeholder {  
-  color:var(--muted);  
-}  
-  
-.send-btn {  
-  width:49px;  
-  height:49px;  
-  min-width:49px;  
-  border:0;  
-  border-radius:15px;  
-  background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent),#000 20%));  
-  color:white;  
-  display:flex;  
-  align-items:center;  
-  justify-content:center;  
-  flex-shrink:0;  
-  box-shadow:0 5px 15px color-mix(in srgb,var(--accent),transparent 70%);  
-  transition:transform .16s,filter .16s,box-shadow .16s;  
-}  
-  
-.send-btn svg {  
-  width:23px;  
-  height:23px;  
-  fill:none;  
-  stroke:currentColor;  
-  stroke-width:2.2;  
-  stroke-linecap:round;  
-  stroke-linejoin:round;  
-}  
-  
-.send-btn:hover {  
-  filter:brightness(1.1);  
-  box-shadow:0 7px 20px color-mix(in srgb,var(--accent),transparent 55%);  
-}  
-  
-.send-btn:active {  
-  transform:scale(.91);  
-}  
-  
-.send-btn:disabled {  
-  opacity:.45;  
-  cursor:not-allowed;  
-}  
-  
-/* STOP BUTTON */  
-  
-.stop-btn {  
-  display:none;  
-  width:49px;  
-  height:49px;  
-  min-width:49px;  
-  border:1px solid #ff718255;  
-  border-radius:15px;  
-  background:linear-gradient(145deg,#f05268,#c92f49);  
-  color:white;  
-  align-items:center;  
-  justify-content:center;  
-  flex-shrink:0;  
-  box-shadow:0 5px 17px #e0526545;  
-  transition:transform .18s,filter .18s,box-shadow .18s;  
-  animation:stopPulse 1.8s infinite;  
-}  
-  
-.stop-btn svg {  
-  width:21px;  
-  height:21px;  
-  fill:white;  
-  stroke:white;  
-  stroke-width:1.5;  
-}  
-  
-.stop-btn:hover {  
-  filter:brightness(1.12);  
-  box-shadow:0 7px 22px #e0526570;  
-}  
-  
-.stop-btn:active {  
-  transform:scale(.88);  
-}  
-  
-@keyframes stopPulse {  
-  0%,100% {  
-    box-shadow:0 5px 17px #e0526545;  
-  }  
-  50% {  
-    box-shadow:0 5px 23px #e0526575;  
-  }  
-}  
-  
-/* PLUS MENU */  
-  
-.composer-tools {  
-  position:relative;  
-  flex-shrink:0;  
-}  
-  
-.tool-plus-btn {  
-  width:49px;  
-  height:49px;  
-  background:var(--panel2);  
-  color:var(--text);  
-  border:1px solid var(--border);  
-  border-radius:14px;  
-  font-size:25px;  
-  transition:.18s;  
-}  
-  
-.tool-plus-btn:active {  
-  transform:scale(.93);  
-}  
-  
-.tools-menu {  
-  display:none;  
-  position:absolute;  
-  bottom:58px;  
-  inset-inline-start:0;  
-  z-index:60;  
-  width:250px;  
-  padding:9px;  
-  background:var(--panel);  
-  border:1px solid var(--border);  
-  border-radius:15px;  
-  box-shadow:var(--shadow);  
-}  
-  
-.tools-menu.open {  
-  display:block;  
-  animation:menuIn .15s ease;  
-}  
-  
-@keyframes menuIn {  
-  from {opacity:0;transform:translateY(7px)}  
-  to {opacity:1;transform:translateY(0)}  
-}  
-  
-.tools-menu-title {  
-  color:var(--muted);  
-  font-size:12px;  
-  padding:10px;  
-}  
-  
-.tool-option {  
-  width:100%;  
-  display:flex;  
-  align-items:center;  
-  gap:10px;  
-  padding:13px;  
-  background:transparent;  
-  color:var(--text);  
-  border:0;  
-  border-radius:10px;  
-  text-align:start;  
-}  
-  
-.tool-option:hover {  
-  background:var(--panel2);  
-}  
-  
-.tool-option.selected {  
-  background:color-mix(in srgb,var(--accent),transparent 85%);  
-}  
-  
-.search-mode-note {  
-  display:none;  
-  max-width:850px;  
-  margin:0 auto 8px;  
-  color:var(--accent);  
-  font-size:11px;  
-}  
-  
-.search-mode-note.show {  
-  display:block;  
-}  
-  
-.footer-note {  
-  text-align:center;  
-  color:var(--muted);  
-  font-size:10px;  
-  padding-top:9px;  
-}  
-  
-/* SETTINGS */  
-  
-.overlay {  
-  display:none;  
-  position:fixed;  
-  inset:0;  
-  background:#0009;  
-  backdrop-filter:blur(4px);  
-  z-index:100;  
-  align-items:center;  
-  justify-content:center;  
-  padding:15px;  
-}  
-  
-.overlay.show {  
-  display:flex;  
-}  
-  
-.settings-panel {  
-  width:min(460px,100%);  
-  max-height:90dvh;  
-  overflow-y:auto;  
-  background:var(--panel);  
-  border:1px solid var(--border);  
-  border-radius:20px;  
-  padding:20px;  
-  box-shadow:var(--shadow);  
-  animation:dialogIn .2s ease;  
-}  
-  
-@keyframes dialogIn {  
-  from {opacity:0;transform:translateY(12px) scale(.98)}  
-  to {opacity:1;transform:translateY(0) scale(1)}  
-}  
-  
-.settings-header {  
-  display:flex;  
-  align-items:center;  
-  justify-content:space-between;  
-}  
-  
-.settings-header h2 {  
-  font-size:19px;  
-}  
-  
-.close-settings {  
-  background:transparent;  
-  border:0;  
-  color:var(--text);  
-  font-size:27px;  
-  width:40px;  
-  height:40px;  
-  border-radius:10px;  
-}  
-  
-.close-settings:hover {  
-  background:var(--panel2);  
-}  
-  
-.setting-group {  
-  margin:22px 0;  
-}  
-  
-.setting-group label {  
-  display:block;  
-  font-size:13px;  
-  margin-bottom:10px;  
-}  
-  
-.setting-select {  
-  width:100%;  
-  padding:13px;  
-  border:1px solid var(--border);  
-  background:var(--panel2);  
-  color:var(--text);  
-  border-radius:11px;  
-}  
-  
-.theme-options {  
-  display:flex;  
-  gap:10px;  
-}  
-  
-.theme-option {  
-  flex:1;  
-  padding:13px;  
-  border:1px solid var(--border);  
-  background:var(--panel2);  
-  color:var(--text);  
-  border-radius:11px;  
-}  
-  
-.theme-option.selected {  
-  border-color:var(--accent);  
-  color:var(--accent);  
-}  
-  
-.color-options {  
-  display:grid;  
-  grid-template-columns:repeat(4,1fr);  
-  gap:12px;  
-}  
-  
-.color-option {  
-  height:43px;  
-  border:3px solid transparent;  
-  border-radius:12px;  
-}  
-  
-.color-option.selected {  
-  border-color:white;  
-  outline:2px solid var(--accent);  
-}  
-  
-/* APP INFORMATION */  
-  
-.app-info-card {  
-  background:var(--panel2);  
-  border:1px solid var(--border);  
-  border-radius:16px;  
-  padding:15px;  
-}  
-  
-.app-info-header {  
-  display:flex;  
-  align-items:center;  
-  gap:12px;  
-  padding-bottom:15px;  
-  border-bottom:1px solid var(--border);  
-  margin-bottom:12px;  
-}  
-  
-.app-info-logo {  
-  width:48px;  
-  height:48px;  
-  display:grid;  
-  place-items:center;  
-  border-radius:15px;  
-  background:var(--accent);  
-  color:white;  
-  font-size:26px;  
-  font-weight:bold;  
-}  
-  
-.app-info-name {  
-  font-size:17px;  
-  font-weight:bold;  
-}  
-  
-.app-info-version {  
-  color:var(--muted);  
-  font-size:11px;  
-  margin-top:5px;  
-}  
-  
-.app-info-row {  
-  display:flex;  
-  justify-content:space-between;  
-  align-items:flex-start;  
-  gap:12px;  
-  padding:10px 0;  
-  border-bottom:1px solid var(--border);  
-  font-size:12px;  
-}  
-  
-.app-info-row span {  
-  color:var(--muted);  
-}  
-  
-.app-info-row strong {  
-  text-align:left;  
-  font-size:11px;  
-}  
-  
-.app-online {  
-  color:#22c55e;  
-}  
-  
-.app-info-description {  
-  color:var(--muted);  
-  font-size:12px;  
-  line-height:2;  
-  padding-top:12px;  
-}  
-  
-/* CUSTOM DIALOG */  
-  
-.dialog-overlay {  
-  display:none;  
-  position:fixed;  
-  inset:0;  
-  z-index:200;  
-  align-items:center;  
-  justify-content:center;  
-  padding:18px;  
-  background:#000a;  
-  backdrop-filter:blur(5px);  
-}  
-  
-.dialog-overlay.show {  
-  display:flex;  
-}  
-  
-.custom-dialog {  
-  width:min(390px,100%);  
-  background:var(--panel);  
-  border:1px solid var(--border);  
-  border-radius:20px;  
-  padding:23px;  
-  box-shadow:var(--shadow);  
-  animation:dialogIn .2s ease;  
-}  
-  
-.dialog-icon {  
-  width:57px;  
-  height:57px;  
-  display:grid;  
-  place-items:center;  
-  border-radius:17px;  
-  background:#e052651a;  
-  color:#ff7182;  
-  margin-bottom:15px;  
-}  
-  
-.dialog-icon svg {  
-  width:27px;  
-  height:27px;  
-  stroke:currentColor;  
-  fill:none;  
-  stroke-width:1.8;  
-  stroke-linecap:round;  
-  stroke-linejoin:round;  
-}  
-  
-.custom-dialog h3 {  
-  margin:0 0 10px;  
-  font-size:18px;  
-}  
-  
-.custom-dialog p {  
-  color:var(--muted);  
-  font-size:13px;  
-  line-height:1.9;  
-  margin:0 0 20px;  
-}  
-  
-.dialog-input {  
-  width:100%;  
-  padding:13px;  
-  border:1px solid var(--border);  
-  border-radius:11px;  
-  background:var(--panel2);  
-  color:var(--text);  
-  outline:0;  
-  margin-bottom:17px;  
-}  
-  
-.dialog-input:focus {  
-  border-color:var(--accent);  
-}  
-  
-.dialog-actions {  
-  display:flex;  
-  gap:10px;  
-}  
-  
-.dialog-actions button {  
-  flex:1;  
-  min-height:45px;  
-  border-radius:11px;  
-  border:1px solid var(--border);  
-  background:var(--panel2);  
-  color:var(--text);  
-}  
-  
-.dialog-actions .confirm-delete {  
-  background:#d94359;  
-  border-color:#d94359;  
-  color:white;  
-}  
-  
-.dialog-actions button:active {  
-  transform:scale(.97);  
-}  
-  
-/* TOAST */  
-  
-.zero-toast {  
-  position:fixed;  
-  bottom:100px;  
-  left:50%;  
-  transform:translateX(-50%);  
-  background:var(--panel2);  
-  color:var(--text);  
-  border:1px solid var(--border);  
-  padding:13px 19px;  
-  border-radius:13px;  
-  z-index:300;  
-  font-size:13px;  
-  max-width:90%;  
-  text-align:center;  
-  box-shadow:var(--shadow);  
-}  
-  
-/* RESPONSIVE */  
-  
-.hidden {  
-  display:none!important;  
-}  
-  
-.mobile-backdrop {  
-  display:none;  
-  position:fixed;  
-  inset:0;  
-  background:#0008;  
-  z-index:25;  
-}  
-  
-@media(max-width:750px) {  
-  .sidebar {  
-    position:fixed;  
-    top:0;  
-    bottom:0;  
-    right:0;  
-    width:min(315px,88vw);  
-    min-width:0;  
-    transform:translateX(110%);  
-    box-shadow:0 0 40px #0008;  
-  }  
-  
-  .sidebar.open {  
-    transform:translateX(0);  
-  }  
-  
-  .mobile-backdrop.show {  
-    display:block;  
-  }  
-  
-  .topbar {  
-    padding:0 10px;  
-  }  
-  
-  .chat-area {  
-    padding:15px 12px;  
-  }  
-  
-  .composer-area {  
-    padding:8px 9px 12px;  
-  }  
-  
-  .welcome h1 {  
-    font-size:23px;  
-  }  
-  
-  .model-label {  
-    display:none;  
-  }  
-  
-  .message {  
-    gap:8px;  
-  }  
-  
-  .avatar {  
-    width:33px;  
-    height:33px;  
-    min-width:33px;  
-  }  
-  
-  .send-btn,  
-  .stop-btn,  
-  .tool-plus-btn {  
-    width:46px;  
-    height:46px;  
-    min-width:46px;  
-  }  
-}  
-  
-@media(max-width:380px) {  
-  .composer {  
-    gap:6px;  
-    padding:7px;  
-  }  
-  
-  .send-btn,  
-  .stop-btn,  
-  .tool-plus-btn {  
-    width:42px;  
-    height:42px;  
-    min-width:42px;  
-  }  
-  
-  #messageInput {  
-    font-size:13px;  
-  }  
-}  
-  
-@media(prefers-reduced-motion:reduce) {  
-  *,*::before,*::after {  
-    animation-duration:.01ms!important;  
-    transition-duration:.01ms!important;  
-    scroll-behavior:auto!important;  
-  }  
-}  
-</style>  </head>  <body>  <div class="app">  <div class="mobile-backdrop" id="backdrop"></div>  <aside class="sidebar" id="sidebar">    <div class="sidebar-top">  <div class="brand">  
-  <div class="logo">Z</div>  
-  <span>ZERO AI</span>  
-</div>  
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111318"><title>ZERO AI 3.2</title><script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\', '\']],
+    displayMath: [['\', '\']]
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><style>
+:root {
+  --bg: #111318;
+  --panel: #191c23;
+  --surface: #222630;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #10a37f;
+  --border: #303540;
+  --user: #263b35;
+}
 
-<button class="new-chat" id="newChatBtn">  
-  ＋ گفت‌وگوی جدید  
+body.light {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --surface: #edf0f3;
+  --text: #17191e;
+  --muted: #737985;
+  --border: #e0e3e8;
+  --user: #e0f2eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button, textarea, input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  display: flex;
+  height: 100dvh;
+  width: 100%;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 270px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  transition: .25s;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: var(--accent);
+  padding: 12px 8px 22px;
+}
+
+.new-chat {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.history-title {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 5px;
+}
+
+.chat-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.chat-item {
+  padding: 12px;
+  border-radius: 9px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.chat-item:hover,
+.chat-item.active {
+  background: var(--surface);
+}
+
+.chat-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.footer-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: right;
+}
+
+.footer-btn:hover {
+  background: var(--surface);
+}
+
+/* MAIN */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.topbar {
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.top-title {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.icon-btn {
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 17px;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px 15px 30px;
+}
+
+.message-container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.message {
+  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.message.user {
+  align-items: flex-start;
+}
+
+.message.ai {
+  align-items: flex-end;
+}
+
+.bubble {
+  max-width: 90%;
+  padding: 13px 17px;
+  border-radius: 15px;
+  line-height: 2;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.user .bubble {
+  background: var(--user);
+}
+
+.ai .bubble {
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.bubble pre {
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  background: #090b10;
+  padding: 12px;
+  border-radius: 9px;
+  color: #e5e7eb;
+}
+
+.bubble code {
+  direction: ltr;
+  font-family: monospace;
+}
+
+.message-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 5px 8px;
+}
+
+/* WELCOME */
+
+.welcome {
+  max-width: 650px;
+  margin: 12vh auto 0;
+  text-align: center;
+  padding: 20px;
+}
+
+.welcome h1 {
+  font-size: 35px;
+  color: var(--accent);
+}
+
+.welcome p {
+  color: var(--muted);
+  line-height: 2;
+}
+
+/* COMPOSER */
+
+.composer-area {
+  padding: 12px 15px 18px;
+}
+
+.composer {
+  max-width: 850px;
+  margin: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+#messageInput {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.send-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 11px;
+  padding: 11px 16px;
+}
+
+.stop-btn {
+  display: none;
+  background: #c0392b;
+  color: white;
+  border: none;
+  border-radius: 11px;
+  padding: 11px;
+}
+
+.composer-note {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+
+/* SETTINGS */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 30;
+  padding: 15px;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 22px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-card h2 {
+  margin-top: 0;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.color {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.close-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 20px;
+  margin-top: 18px;
+}
+
+/* TOAST */
+
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 11px 18px;
+  border-radius: 10px;
+  display: none;
+  z-index: 50;
+  font-size: 12px;
+}
+
+/* MOBILE */
+
+@media(max-width:750px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    transform: translateX(110%);
+    width: 280px;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .bubble {
+    max-width: 96%;
+  }
+
+  .welcome {
+    margin-top: 8vh;
+  }
+
+  .welcome h1 {
+    font-size: 29px;
+  }
+
+  .messages {
+    padding: 15px 10px;
+  }
+}
+</style></head><body><div class="app">  <aside class="sidebar" id="sidebar">
+    <div class="logo">ZERO AI</div><button class="new-chat" id="newChatBtn">
+  + گفت‌وگوی جدید
 </button>
 
-  </div>    <div class="sidebar-label" id="historyLabel">  
-    گفت‌وگوهای قبلی  
-  </div>    <div class="chat-list" id="chatList"></div>    <div class="sidebar-bottom">  
-    <button class="settings-button" id="settingsBtn">  
-      ⚙️ تنظیمات  
-    </button>  
-  </div>  </aside>  <main class="main">  <header class="topbar">    <div class="top-left">  <button class="icon-btn" id="sidebarBtn" aria-label="منو">  
-  ☰  
-</button>  
+<div class="history-title">تاریخچه گفتگوها</div>
+<div class="chat-list" id="chatList"></div>
 
-<div>  
-  <div class="top-title">ZERO AI</div>  
-  <div class="model-label" id="modelLabel">دستیار هوشمند شما</div>  
+<div class="sidebar-footer">
+  <button class="footer-btn" id="settingsBtn">
+    ⚙️ تنظیمات
+  </button>
+  <button class="footer-btn" id="aboutBtn">
+    درباره ZERO AI
+  </button>
 </div>
 
-  </div>    <div class="top-right">  
-    <button class="icon-btn" id="topNewChat" aria-label="گفت‌وگوی جدید">＋</button>  
-  </div>  </header>  <section class="chat-area" id="chatArea">    <div class="messages" id="messages">  <div class="welcome">  
+  </aside>  <main class="main"><header class="topbar">
+  <button class="icon-btn" id="menuBtn">☰</button>
+  <div class="top-title">ZERO AI 3.2</div>
+  <button class="icon-btn" id="themeBtn">☀</button>
+</header>
 
-  <div class="welcome-logo">Z</div>  
+<section class="messages" id="messages">
+  <div class="message-container" id="messageContainer">
 
-  <h1 id="welcomeTitle">سلام! من ZERO AI هستم</h1>  
+    <div class="welcome" id="welcome">
+      <h1>ZERO AI</h1>
+      <p>
+        به نسل جدید دستیار هوشمند خوش آمدید.
+        <br>
+        چه کاری می‌توانم برایتان انجام دهم؟
+      </p>
+    </div>
 
-  <p id="welcomeText">  
-    هر سؤالی داری بپرس؛ آماده‌ام کمکت کنم.  
-  </p>  
+  </div>
+</section>
 
-  <div class="suggestions">  
+<section class="composer-area">
+  <div class="composer">
 
-    <button class="suggestion" data-prompt="یک داستان جالب تعریف کن" id="suggestion1">  
-      📖 داستان جالب  
-    </button>  
+    <textarea
+      id="messageInput"
+      placeholder="پیام خود را بنویسید..."
+      rows="1"
+    ></textarea>
 
-    <button class="suggestion" data-prompt="هوش مصنوعی چیست؟" id="suggestion2">  
-      🧠 هوش مصنوعی  
-    </button>  
+    <button class="stop-btn" id="stopBtn">■</button>
 
-    <button class="suggestion" data-prompt="برای درس خواندن برنامه بده" id="suggestion3">  
-      📚 برنامه درسی  
-    </button>  
+    <button class="send-btn" id="sendBtn">
+      ارسال
+    </button>
 
-  </div>  
+  </div>
 
+  <div class="composer-note">
+    ZERO AI ممکن است در برخی پاسخ‌ها اشتباه کند.
+  </div>
+</section>
+
+  </main>
+</div><div class="modal" id="settingsModal">
+  <div class="modal-card"><h2>تنظیمات</h2>
+
+<div class="setting-row">
+  <span>جست‌وجوی اینترنتی</span>
+  <input type="checkbox" id="webSearchToggle">
 </div>
 
-  </div>  </section>  <div class="composer-area">    <div class="search-mode-note" id="searchModeNote">  
-    🌐 جست‌وجوی اینترنتی فعال است  
-  </div>    <div class="composer">  <div class="composer-tools">  
+<div class="setting-row">
+  <span>تفکر عمیق</span>
+  <input type="checkbox" id="deepThinkToggle">
+</div>
 
-  <button  
-    class="tool-plus-btn"  
-    id="toolsPlusBtn"  
-    type="button"  
-    aria-label="ابزارها"  
-    aria-expanded="false">  
-    ＋  
-  </button>  
+<div class="setting-row">
+  <span>حالت تاریک</span>
+  <input type="checkbox" id="darkToggle" checked>
+</div>
 
-  <div class="tools-menu" id="toolsMenu">  
+<p>رنگ برنامه</p>
 
-    <div class="tools-menu-title" id="toolsMenuTitle">  
-      ابزارهای بیشتر  
-    </div>  
+<div class="colors">
+  <button class="color" style="background:#10a37f" data-color="#10a37f"></button>
+  <button class="color" style="background:#3b82f6" data-color="#3b82f6"></button>
+  <button class="color" style="background:#8b5cf6" data-color="#8b5cf6"></button>
+  <button class="color" style="background:#ec4899" data-color="#ec4899"></button>
+  <button class="color" style="background:#f59e0b" data-color="#f59e0b"></button>
+  <button class="color" style="background:#ef4444" data-color="#ef4444"></button>
+  <button class="color" style="background:#06b6d4" data-color="#06b6d4"></button>
+  <button class="color" style="background:#84cc16" data-color="#84cc16"></button>
+</div>
 
-    <button class="tool-option" id="webSearchOption">  
-      🌐 <span id="webSearchText">جست‌وجوی اینترنتی</span>  
-      <span id="webSearchCheck"></span>  
-    </button>  
-
-    <button class="tool-option" id="dictionaryOption">  
-      📚 <span id="dictionaryText">لغت‌نامه هوشمند</span>  
-    </button>  
-
-  </div>  
-
-</div>  
-
-<textarea  
-  id="messageInput"  
-  rows="1"  
-  placeholder="پیامت را بنویس..."  
-  aria-label="پیام">  
-</textarea>  
-
-<button class="stop-btn" id="stopBtn" aria-label="توقف" title="توقف پاسخ">  
-  <svg viewBox="0 0 24 24" aria-hidden="true">  
-    <rect x="6" y="6" width="12" height="12" rx="3"></rect>  
-  </svg>  
-</button>  
-
-<button class="send-btn" id="sendBtn" aria-label="ارسال پیام">  
-  <svg viewBox="0 0 24 24" aria-hidden="true">  
-    <path d="M22 2L11 13"></path>  
-    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>  
-  </svg>  
+<button class="close-btn" id="closeSettings">
+  بستن
 </button>
 
-  </div>    <div class="footer-note" id="footerNote">  
-    ZERO AI ممکن است اشتباه کند. پاسخ‌های مهم را بررسی کن.  
-  </div>  </div>  </main>  
-</div>  <!-- SETTINGS -->  <div class="overlay" id="settingsOverlay">    <div class="settings-panel">  <div class="settings-header">  
-  <h2 id="settingsTitle">تنظیمات</h2>  
-  <button class="close-settings" id="closeSettings">×</button>  
-</div>  
+  </div>
+</div><div class="modal" id="aboutModal">
+  <div class="modal-card">
+    <h2>درباره ZERO AI</h2>
+    <p>نام: ZERO AI</p>
+    <p>نسخه: 3.2</p>
+    <p>سازنده: محمد حسین رنجگران</p>
+    <p>یک دستیار هوشمند چندمنظوره.</p>
+    <button class="close-btn" id="closeAbout">بستن</button>
+  </div>
+</div><div class="toast" id="toast"></div><script>
+/* =====================================
+   ZERO AI 3.2
+   PART 2 — CORE SYSTEM
+===================================== */
 
-<div class="setting-group">  
-  <label id="languageLabel" for="languageSelect">زبان محیط سایت</label>  
+"use strict";
 
-  <select class="setting-select" id="languageSelect">  
-    <option value="fa">🇮🇷 فارسی</option>  
-    <option value="en">🇬🇧 English</option>  
-    <option value="ar">🇸🇦 العربية</option>  
-    <option value="de">🇩🇪 Deutsch</option>  
-    <option value="fr">🇫🇷 Français</option>  
-    <option value="es">🇪🇸 Español</option>  
-    <option value="tr">🇹🇷 Türkçe</option>  
-    <option value="ru">🇷🇺 Русский</option>  
-    <option value="zh">🇨🇳 中文</option>  
-    <option value="ja">🇯🇵 日本語</option>  
-  </select>  
-</div>  
+/* ELEMENTS */
 
-<div class="setting-group">  
-  <label id="themeLabel">حالت نمایش</label>  
+const $ = id => document.getElementById(id);
 
-  <div class="theme-options">  
-    <button class="theme-option" id="darkTheme">تاریک</button>  
-    <button class="theme-option" id="lightTheme">روشن</button>  
-  </div>  
-</div>  
+const sidebar = $("sidebar");
+const chatList = $("chatList");
+const messages = $("messages");
+const messageContainer = $("messageContainer");
+const welcome = $("welcome");
 
-<div class="setting-group">  
-  <label id="colorLabel">رنگ اصلی</label>  
+const messageInput = $("messageInput");
+const sendBtn = $("sendBtn");
+const stopBtn = $("stopBtn");
 
-  <div class="color-options" id="colorOptions">  
+const settingsModal = $("settingsModal");
+const aboutModal = $("aboutModal");
+const toastElement = $("toast");
 
-    <button class="color-option" data-color="#10a37f" style="background:#10a37f"></button>  
-    <button class="color-option" data-color="#8b5cf6" style="background:#8b5cf6"></button>  
-    <button class="color-option" data-color="#3b82f6" style="background:#3b82f6"></button>  
-    <button class="color-option" data-color="#ef4444" style="background:#ef4444"></button>  
-    <button class="color-option" data-color="#ec4899" style="background:#ec4899"></button>  
-    <button class="color-option" data-color="#f97316" style="background:#f97316"></button>  
-    <button class="color-option" data-color="#06b6d4" style="background:#06b6d4"></button>  
-    <button class="color-option" data-color="#eab308" style="background:#eab308"></button>  
+/* STORAGE */
 
-  </div>  
-</div>  
+const STORAGE_KEY = "zero_ai_32_chats";
+const SETTINGS_KEY = "zero_ai_32_settings";
 
-<!-- APP INFORMATION -->  
+let chats = [];
+let activeChatId = null;
+let isGenerating = false;
+let abortController = null;
 
-<div class="setting-group">  
+/* DEFAULT SETTINGS */
 
-  <label>اطلاعات برنامه</label>  
+let settings = {
+  webSearch: false,
+  deepThink: false,
+  dark: true,
+  accent: "#10a37f"
+};
 
-  <div class="app-info-card">  
+/* SAFE STORAGE */
 
-    <div class="app-info-header">  
-      <div class="app-info-logo">Z</div>  
-      <div>  
-        <div class="app-info-name">ZERO AI</div>  
-        <div class="app-info-version">نسخه 3.1</div>  
-      </div>  
-    </div>  
+function readStorage(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch (error) {
+    console.error("Storage read error:", error);
+    return fallback;
+  }
+}
 
-    <div class="app-info-row">  
-      <span>سازنده</span>  
-      <strong>محمد حسین رنجگران</strong>  
-    </div>  
+function saveChats() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+  } catch (error) {
+    showToast("ذخیره گفتگوها با مشکل مواجه شد.");
+  }
+}
 
-    <div class="app-info-row">  
-      <span>وضعیت برنامه</span>  
-      <strong class="app-online">● فعال</strong>  
-    </div>  
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (error) {
+    console.error(error);
+  }
+}
 
-    <div class="app-info-row">  
-      <span>قابلیت‌ها</span>  
-      <strong>چندزبانه، ریاضی، نگارش و گفتگو</strong>  
-    </div>  
+/* ID GENERATOR */
 
-    <div class="app-info-description">  
-      ZERO AI یک دستیار هوشمند برای پاسخ‌گویی،  
-      یادگیری، نوشتن و حل مسائل است.  
-    </div>  
+function generateId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 9);
+}
 
-  </div>  
+/* HTML SECURITY */
 
-</div>
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-  </div>  
-</div>  <!-- CUSTOM DIALOG -->  <div class="dialog-overlay" id="dialogOverlay">    <div class="custom-dialog" role="dialog" aria-modal="true">  <div class="dialog-icon" id="dialogIcon">  
-  <svg viewBox="0 0 24 24">  
-    <path d="M3 6h18"></path>  
-    <path d="M8 6V4h8v2"></path>  
-    <path d="M19 6l-1 14H6L5 6"></path>  
-    <path d="M10 11v5"></path>  
-    <path d="M14 11v5"></path>  
-  </svg>  
-</div>  
+/* MESSAGE FORMAT */
 
-<h3 id="dialogTitle">حذف گفت‌وگو</h3>  
-<p id="dialogText">آیا از حذف این گفت‌وگو مطمئن هستی؟</p>  
+function formatMessage(text) {
 
-<input class="dialog-input hidden" id="dialogInput" type="text">  
+  let safe = escapeHTML(text);
 
-<div class="dialog-actions">  
-  <button id="dialogCancel">انصراف</button>  
-  <button class="confirm-delete" id="dialogConfirm">حذف</button>  
-</div>
+  // Code blocks
+  safe = safe.replace(
+    /```([\s\S]*?)```/g,
+    "<pre><code>$1</code></pre>");
 
-  </div>  
-</div>  <div id="toastContainer"></div>  <!-- PART 2 CONTINUES HERE --><script>  
-  
-/* ==============================  
-   ZERO AI 3.1  
-   PART 2 — CORE SYSTEM  
-============================== */  
-  
-/* ELEMENTS */  
-  
-const $ = id => document.getElementById(id);  
-  
-const sidebar = $("sidebar");  
-const backdrop = $("backdrop");  
-const chatList = $("chatList");  
-const messages = $("messages");  
-const chatArea = $("chatArea");  
-  
-const messageInput = $("messageInput");  
-const sendBtn = $("sendBtn");  
-const stopBtn = $("stopBtn");  
-  
-const settingsOverlay = $("settingsOverlay");  
-const dialogOverlay = $("dialogOverlay");  
-  
-const toolsMenu = $("toolsMenu");  
-const toolsPlusBtn = $("toolsPlusBtn");  
-  
-const webSearchOption = $("webSearchOption");  
-const searchModeNote = $("searchModeNote");  
-  
-/* CONFIGURATION */  
-  
-const API_URL =  
-"https://my-ai-brain.ranjgaranhossein.workers.dev/";  
-  
-/* نسخه جدید ذخیره‌سازی */  
-  
-const STORAGE_KEY = "zero_ai_31_chats";  
-const SETTINGS_KEY = "zero_ai_31_settings";  
-  
-/* کلیدهای نسخه قبلی برای انتقال اطلاعات */  
-  
-const OLD_STORAGE_KEY = "zero_ai_30_chats";  
-const OLD_SETTINGS_KEY = "zero_ai_30_settings";  
-  
-/* STATE */  
-  
-let chats = [];  
-let currentChatId = null;  
-  
-let history = [];  
-let isGenerating = false;  
-let currentController = null;  
-  
-let webSearchEnabled = false;  
-let dialogCallback = null;  
-  
-let currentLanguage = "fa";  
-let currentTheme = "dark";  
-let currentAccent = "#10a37f";  
-  
-/* TRANSLATIONS */  
-  
-const translations = {  
-  
-fa: {  
-  newChat:"＋ گفت‌وگوی جدید",  
-  history:"گفت‌وگوهای قبلی",  
-  settings:"تنظیمات",  
-  welcome:"سلام! من ZERO AI هستم",  
-  welcomeText:"هر سؤالی داری بپرس؛ آماده‌ام کمکت کنم.",  
-  placeholder:"پیامت را بنویس...",  
-  send:"ارسال پیام",  
-  stop:"توقف پاسخ",  
-  footer:"ZERO AI ممکن است اشتباه کند. پاسخ‌های مهم را بررسی کن.",  
-  tools:"ابزارهای بیشتر",  
-  search:"جست‌وجوی اینترنتی",  
-  dictionary:"لغت‌نامه هوشمند",  
-  searchOn:"جست‌وجوی اینترنتی فعال است",  
-  searchOff:"جست‌وجوی اینترنتی غیرفعال شد",  
-  settingsTitle:"تنظیمات",  
-  language:"زبان محیط سایت",  
-  theme:"حالت نمایش",  
-  dark:"تاریک",  
-  light:"روشن",  
-  color:"رنگ اصلی",  
-  delete:"حذف گفت‌وگو",  
-  deleteText:"آیا از حذف این گفت‌وگو مطمئن هستی؟",  
-  rename:"تغییر نام گفت‌وگو",  
-  renameText:"نام جدید گفت‌وگو را وارد کن.",  
-  cancel:"انصراف",  
-  confirmDelete:"حذف",  
-  confirmRename:"ذخیره",  
-  empty:"هنوز گفت‌وگویی وجود ندارد.",  
-  error:"خطا در ارتباط با هوش مصنوعی. دوباره تلاش کن.",  
-  stopped:"پاسخ متوقف شد.",  
-  copied:"متن کپی شد.",  
-  copy:"کپی",  
-  retry:"تلاش دوباره",  
-  toastSearch:"جست‌وجوی اینترنتی فعال شد.",  
-  toastSearchOff:"جست‌وجوی اینترنتی غیرفعال شد.",  
-  dictionaryPrompt:"لطفاً معنی، مترادف، متضاد و یک مثال برای این واژه توضیح بده:",  
-  thinking:"در حال فکر کردن...",  
-  firstMessage:"گفت‌وگوی جدید",  
-  renameSuccess:"نام گفت‌وگو تغییر کرد.",  
-  deleteSuccess:"گفت‌وگو حذف شد."  
-},  
-  
-en: {  
-  newChat:"＋ New chat",  
-  history:"Previous chats",  
-  settings:"Settings",  
-  welcome:"Hello! I'm ZERO AI",  
-  welcomeText:"Ask me anything. I'm ready to help.",  
-  placeholder:"Write your message...",  
-  send:"Send message",  
-  stop:"Stop response",  
-  footer:"ZERO AI can make mistakes. Check important answers.",  
-  tools:"More tools",  
-  search:"Web search",  
-  dictionary:"Smart dictionary",  
-  searchOn:"Web search is enabled",  
-  searchOff:"Web search is disabled",  
-  settingsTitle:"Settings",  
-  language:"Interface language",  
-  theme:"Appearance",  
-  dark:"Dark",  
-  light:"Light",  
-  color:"Accent color",  
-  delete:"Delete conversation",  
-  deleteText:"Are you sure you want to delete this conversation?",  
-  rename:"Rename conversation",  
-  renameText:"Enter the new conversation name.",  
-  cancel:"Cancel",  
-  confirmDelete:"Delete",  
-  confirmRename:"Save",  
-  empty:"No conversations yet.",  
-  error:"AI connection error. Please try again.",  
-  stopped:"Response stopped.",  
-  copied:"Text copied.",  
-  copy:"Copy",  
-  retry:"Try again",  
-  toastSearch:"Web search enabled.",  
-  toastSearchOff:"Web search disabled.",  
-  dictionaryPrompt:"Explain the meaning, synonyms, antonyms and an example for this word:",  
-  thinking:"Thinking...",  
-  firstMessage:"New conversation",  
-  renameSuccess:"Conversation renamed.",  
-  deleteSuccess:"Conversation deleted."  
-},  
-  
-ar: {  
-  newChat:"＋ محادثة جديدة",  
-  history:"المحادثات السابقة",  
-  settings:"الإعدادات",  
-  welcome:"مرحباً! أنا ZERO AI",  
-  welcomeText:"اسألني أي شيء. أنا مستعد لمساعدتك.",  
-  placeholder:"اكتب رسالتك...",  
-  send:"إرسال",  
-  stop:"إيقاف الإجابة",  
-  footer:"قد يخطئ ZERO AI. تحقق من الإجابات المهمة.",  
-  tools:"أدوات إضافية",  
-  search:"البحث على الإنترنت",  
-  dictionary:"القاموس الذكي",  
-  searchOn:"البحث على الإنترنت مفعل",  
-  searchOff:"تم إيقاف البحث",  
-  settingsTitle:"الإعدادات",  
-  language:"لغة الموقع",  
-  theme:"المظهر",  
-  dark:"داكن",  
-  light:"فاتح",  
-  color:"اللون الرئيسي",  
-  delete:"حذف المحادثة",  
-  deleteText:"هل أنت متأكد من حذف هذه المحادثة؟",  
-  rename:"تغيير اسم المحادثة",  
-  renameText:"أدخل الاسم الجديد للمحادثة.",  
-  cancel:"إلغاء",  
-  confirmDelete:"حذف",  
-  confirmRename:"حفظ",  
-  empty:"لا توجد محادثات بعد.",  
-  error:"خطأ في الاتصال بالذكاء الاصطناعي.",  
-  stopped:"تم إيقاف الإجابة.",  
-  copied:"تم نسخ النص.",  
-  copy:"نسخ",  
-  retry:"إعادة المحاولة",  
-  toastSearch:"تم تفعيل البحث.",  
-  toastSearchOff:"تم تعطيل البحث.",  
-  dictionaryPrompt:"اشرح المعنى والمرادفات والأضداد ومثالاً لهذه الكلمة:",  
-  thinking:"جارٍ التفكير...",  
-  firstMessage:"محادثة جديدة",  
-  renameSuccess:"تم تغيير اسم المحادثة.",  
-  deleteSuccess:"تم حذف المحادثة."  
-},  
-  
-de: {  
-  newChat:"＋ Neuer Chat",  
-  history:"Frühere Chats",  
-  settings:"Einstellungen",  
-  welcome:"Hallo! Ich bin ZERO AI",  
-  welcomeText:"Stelle mir eine Frage. Ich helfe dir gerne.",  
-  placeholder:"Nachricht schreiben...",  
-  send:"Senden",  
-  stop:"Antwort stoppen",  
-  footer:"ZERO AI kann Fehler machen. Prüfe wichtige Antworten.",  
-  tools:"Weitere Werkzeuge",  
-  search:"Websuche",  
-  dictionary:"Intelligentes Wörterbuch",  
-  searchOn:"Websuche aktiviert",  
-  searchOff:"Websuche deaktiviert",  
-  settingsTitle:"Einstellungen",  
-  language:"Sprache",  
-  theme:"Darstellung",  
-  dark:"Dunkel",  
-  light:"Hell",  
-  color:"Akzentfarbe",  
-  delete:"Chat löschen",  
-  deleteText:"Möchtest du diesen Chat wirklich löschen?",  
-  rename:"Chat umbenennen",  
-  renameText:"Gib einen neuen Namen ein.",  
-  cancel:"Abbrechen",  
-  confirmDelete:"Löschen",  
-  confirmRename:"Speichern",  
-  empty:"Noch keine Chats vorhanden.",  
-  error:"Verbindungsfehler. Bitte erneut versuchen.",  
-  stopped:"Antwort gestoppt.",  
-  copied:"Text kopiert.",  
-  copy:"Kopieren",  
-  retry:"Erneut versuchen",  
-  toastSearch:"Websuche aktiviert.",  
-  toastSearchOff:"Websuche deaktiviert.",  
-  dictionaryPrompt:"Erkläre die Bedeutung, Synonyme, Antonyme und ein Beispiel für dieses Wort:",  
-  thinking:"Denke nach...",  
-  firstMessage:"Neuer Chat",  
-  renameSuccess:"Chat umbenannt.",  
-  deleteSuccess:"Chat gelöscht."  
-},  
-  
-fr: {  
-  newChat:"＋ Nouvelle discussion",  
-  history:"Anciennes discussions",  
-  settings:"Paramètres",  
-  welcome:"Bonjour ! Je suis ZERO AI",  
-  welcomeText:"Pose-moi une question. Je suis prêt à aider.",  
-  placeholder:"Écris ton message...",  
-  send:"Envoyer",  
-  stop:"Arrêter la réponse",  
-  footer:"ZERO AI peut faire des erreurs. Vérifie les réponses importantes.",  
-  tools:"Outils supplémentaires",  
-  search:"Recherche Internet",  
-  dictionary:"Dictionnaire intelligent",  
-  searchOn:"Recherche activée",  
-  searchOff:"Recherche désactivée",  
-  settingsTitle:"Paramètres",  
-  language:"Langue",  
-  theme:"Apparence",  
-  dark:"Sombre",  
-  light:"Clair",  
-  color:"Couleur principale",  
-  delete:"Supprimer la discussion",  
-  deleteText:"Veux-tu vraiment supprimer cette discussion ?",  
-  rename:"Renommer la discussion",  
-  renameText:"Entre le nouveau nom.",  
-  cancel:"Annuler",  
-  confirmDelete:"Supprimer",  
-  confirmRename:"Enregistrer",  
-  empty:"Aucune discussion.",  
-  error:"Erreur de connexion. Réessaie.",  
-  stopped:"Réponse arrêtée.",  
-  copied:"Texte copié.",  
-  copy:"Copier",  
-  retry:"Réessayer",  
-  toastSearch:"Recherche activée.",  
-  toastSearchOff:"Recherche désactivée.",  
-  dictionaryPrompt:"Explique le sens, les synonymes, les antonymes et donne un exemple pour ce mot :",  
-  thinking:"Réflexion...",  
-  firstMessage:"Nouvelle discussion",  
-  renameSuccess:"Discussion renommée.",  
-  deleteSuccess:"Discussion supprimée."  
-},  
-  
-es: {  
-  newChat:"＋ Nuevo chat",  
-  history:"Chats anteriores",  
-  settings:"Configuración",  
-  welcome:"¡Hola! Soy ZERO AI",  
-  welcomeText:"Pregúntame lo que quieras.",  
-  placeholder:"Escribe tu mensaje...",  
-  send:"Enviar",  
-  stop:"Detener respuesta",  
-  footer:"ZERO AI puede cometer errores. Comprueba las respuestas importantes.",  
-  tools:"Más herramientas",  
-  search:"Buscar en Internet",  
-  dictionary:"Diccionario inteligente",  
-  searchOn:"Búsqueda activada",  
-  searchOff:"Búsqueda desactivada",  
-  settingsTitle:"Configuración",  
-  language:"Idioma",  
-  theme:"Apariencia",  
-  dark:"Oscuro",  
-  light:"Claro",  
-  color:"Color principal",  
-  delete:"Eliminar conversación",  
-  deleteText:"¿Seguro que quieres eliminar esta conversación?",  
-  rename:"Cambiar nombre",  
-  renameText:"Introduce el nuevo nombre.",  
-  cancel:"Cancelar",  
-  confirmDelete:"Eliminar",  
-  confirmRename:"Guardar",  
-  empty:"Todavía no hay conversaciones.",  
-  error:"Error de conexión. Inténtalo de nuevo.",  
-  stopped:"Respuesta detenida.",  
-  copied:"Texto copiado.",  
-  copy:"Copiar",  
-  retry:"Reintentar",  
-  toastSearch:"Búsqueda activada.",  
-  toastSearchOff:"Búsqueda desactivada.",  
-  dictionaryPrompt:"Explica el significado, sinónimos, antónimos y un ejemplo de esta palabra:",  
-  thinking:"Pensando...",  
-  firstMessage:"Nuevo chat",  
-  renameSuccess:"Nombre cambiado.",  
-  deleteSuccess:"Conversación eliminada."  
-},  
-  
-tr: {  
-  newChat:"＋ Yeni sohbet",  
-  history:"Önceki sohbetler",  
-  settings:"Ayarlar",  
-  welcome:"Merhaba! Ben ZERO AI",  
-  welcomeText:"Bana istediğin soruyu sor.",  
-  placeholder:"Mesajını yaz...",  
-  send:"Gönder",  
-  stop:"Yanıtı durdur",  
-  footer:"ZERO AI hata yapabilir. Önemli yanıtları kontrol et.",  
-  tools:"Diğer araçlar",  
-  search:"İnternet araması",  
-  dictionary:"Akıllı sözlük",  
-  searchOn:"İnternet araması açık",  
-  searchOff:"İnternet araması kapalı",  
-  settingsTitle:"Ayarlar",  
-  language:"Dil",  
-  theme:"Görünüm",  
-  dark:"Koyu",  
-  light:"Açık",  
-  color:"Ana renk",  
-  delete:"Sohbeti sil",  
-  deleteText:"Bu sohbeti silmek istediğinden emin misin?",  
-  rename:"Sohbeti yeniden adlandır",  
-  renameText:"Yeni adı gir.",  
-  cancel:"İptal",  
-  confirmDelete:"Sil",  
-  confirmRename:"Kaydet",  
-  empty:"Henüz sohbet yok.",  
-  error:"Bağlantı hatası. Tekrar dene.",  
-  stopped:"Yanıt durduruldu.",  
-  copied:"Metin kopyalandı.",  
-  copy:"Kopyala",  
-  retry:"Tekrar dene",  
-  toastSearch:"Arama etkinleştirildi.",  
-  toastSearchOff:"Arama kapatıldı.",  
-  dictionaryPrompt:"Bu kelimenin anlamını, eş anlamlılarını, zıt anlamlılarını ve bir örneğini açıkla:",  
-  thinking:"Düşünüyor...",  
-  firstMessage:"Yeni sohbet",  
-  renameSuccess:"Sohbet yeniden adlandırıldı.",  
-  deleteSuccess:"Sohbet silindi."  
-},  
-  
-ru: {  
-  newChat:"＋ Новый чат",  
-  history:"Предыдущие чаты",  
-  settings:"Настройки",  
-  welcome:"Привет! Я ZERO AI",  
-  welcomeText:"Задай любой вопрос.",  
-  placeholder:"Напиши сообщение...",  
-  send:"Отправить",  
-  stop:"Остановить ответ",  
-  footer:"ZERO AI может ошибаться. Проверяй важные ответы.",  
-  tools:"Дополнительные инструменты",  
-  search:"Поиск в интернете",  
-  dictionary:"Умный словарь",  
-  searchOn:"Поиск включён",  
-  searchOff:"Поиск выключен",  
-  settingsTitle:"Настройки",  
-  language:"Язык",  
-  theme:"Тема",  
-  dark:"Тёмная",  
-  light:"Светлая",  
-  color:"Основной цвет",  
-  delete:"Удалить чат",  
-  deleteText:"Вы уверены, что хотите удалить этот чат?",  
-  rename:"Переименовать чат",  
-  renameText:"Введите новое название.",  
-  cancel:"Отмена",  
-  confirmDelete:"Удалить",  
-  confirmRename:"Сохранить",  
-  empty:"Пока нет чатов.",  
-  error:"Ошибка соединения. Попробуйте снова.",  
-  stopped:"Ответ остановлен.",  
-  copied:"Текст скопирован.",  
-  copy:"Копировать",  
-  retry:"Повторить",  
-  toastSearch:"Поиск включён.",  
-  toastSearchOff:"Поиск выключен.",  
-  dictionaryPrompt:"Объясни значение, синонимы, антонимы и приведи пример этого слова:",  
-  thinking:"Думаю...",  
-  firstMessage:"Новый чат",  
-  renameSuccess:"Чат переименован.",  
-  deleteSuccess:"Чат удалён."  
-},  
-  
-zh: {  
-  newChat:"＋ 新建聊天",  
-  history:"以前的聊天",  
-  settings:"设置",  
-  welcome:"你好！我是 ZERO AI",  
-  welcomeText:"你可以问我任何问题。",  
-  placeholder:"输入消息...",  
-  send:"发送",  
-  stop:"停止回答",  
-  footer:"ZERO AI 可能会出错。请核实重要答案。",  
-  tools:"更多工具",  
-  search:"网络搜索",  
-  dictionary:"智能词典",  
-  searchOn:"网络搜索已开启",  
-  searchOff:"网络搜索已关闭",  
-  settingsTitle:"设置",  
-  language:"界面语言",  
-  theme:"外观",  
-  dark:"深色",  
-  light:"浅色",  
-  color:"主题颜色",  
-  delete:"删除聊天",  
-  deleteText:"确定要删除此聊天吗？",  
-  rename:"重命名聊天",  
-  renameText:"输入新名称。",  
-  cancel:"取消",  
-  confirmDelete:"删除",  
-  confirmRename:"保存",  
-  empty:"暂无聊天。",  
-  error:"连接错误，请重试。",  
-  stopped:"回答已停止。",  
-  copied:"文本已复制。",  
-  copy:"复制",  
-  retry:"重试",  
-  toastSearch:"网络搜索已开启。",  
-  toastSearchOff:"网络搜索已关闭。",  
-  dictionaryPrompt:"解释这个词的含义、同义词、反义词并给出一个例子：",  
-  thinking:"正在思考...",  
-  firstMessage:"新聊天",  
-  renameSuccess:"聊天已重命名。",  
-  deleteSuccess:"聊天已删除。"  
-},  
-  
-ja: {  
-  newChat:"＋ 新しいチャット",  
-  history:"過去のチャット",  
-  settings:"設定",  
-  welcome:"こんにちは！ZERO AIです",  
-  welcomeText:"何でも質問してください。",  
-  placeholder:"メッセージを入力...",  
-  send:"送信",  
-  stop:"回答を停止",  
-  footer:"ZERO AI は間違えることがあります。重要な回答を確認してください。",  
-  tools:"その他のツール",  
-  search:"ウェブ検索",  
-  dictionary:"スマート辞書",  
-  searchOn:"ウェブ検索が有効です",  
-  searchOff:"ウェブ検索が無効です",  
-  settingsTitle:"設定",  
-  language:"言語",  
-  theme:"表示",  
-  dark:"ダーク",  
-  light:"ライト",  
-  color:"アクセントカラー",  
-  delete:"チャットを削除",  
-  deleteText:"このチャットを削除してもよろしいですか？",  
-  rename:"チャット名を変更",  
-  renameText:"新しい名前を入力してください。",  
-  cancel:"キャンセル",  
-  confirmDelete:"削除",  
-  confirmRename:"保存",  
-  empty:"チャットはまだありません。",  
-  error:"接続エラーです。もう一度お試しください。",  
-  stopped:"回答を停止しました。",  
-  copied:"テキストをコピーしました。",  
-  copy:"コピー",  
-  retry:"再試行",  
-  toastSearch:"ウェブ検索を有効にしました。",  
-  toastSearchOff:"ウェブ検索を無効にしました。",  
-  dictionaryPrompt:"この単語の意味、類義語、反意語、例文を説明してください：",  
-  thinking:"考えています...",  
-  firstMessage:"新しいチャット",  
-  renameSuccess:"チャット名を変更しました。",  
-  deleteSuccess:"チャットを削除しました。"  
-}  
-  
-};  
-  
-/* TRANSLATION HELPER */  
-  
-function tr(key) {  
-  return (translations[currentLanguage] || translations.fa)[key]  
-    || translations.fa[key]  
-    || key;  
-}  
-  
-/* SETTINGS STORAGE */  
-  
-function loadSettings() {  
-  try {  
-  
-    let savedText = localStorage.getItem(SETTINGS_KEY);  
-  
-    /*  
-      اگر تنظیمات نسخه ۳.۱ وجود نداشت،  
-      تنظیمات نسخه ۳.۰ منتقل می‌شود.  
-    */  
-  
-    if(!savedText) {  
-  
-      const oldSettings = localStorage.getItem(OLD_SETTINGS_KEY);  
-  
-      if(oldSettings) {  
-  
-        savedText = oldSettings;  
-  
-        localStorage.setItem(  
-          SETTINGS_KEY,  
-          oldSettings  
-        );  
-  
-      }  
-  
-    }  
-  
-    const saved = JSON.parse(savedText || "{}");  
-  
-    currentLanguage = translations[saved.language]  
-      ? saved.language  
-      : "fa";  
-  
-    currentTheme =  
-      saved.theme === "light"  
-        ? "light"  
-        : "dark";  
-  
-    currentAccent =  
-      saved.accent || "#10a37f";  
-  
-    webSearchEnabled = false;  
-  
-  } catch(error) {  
-  
-    console.warn("Settings load error:",error);  
-  
-    currentLanguage = "fa";  
-    currentTheme = "dark";  
-    currentAccent = "#10a37f";  
-  
-  }  
-}  
-  
-function saveSettings() {  
-  
-  try {  
-  
-    localStorage.setItem(  
-      SETTINGS_KEY,  
-      JSON.stringify({  
-        language:currentLanguage,  
-        theme:currentTheme,  
-        accent:currentAccent  
-      })  
-    );  
-  
-  } catch(error) {  
-  
-    console.warn("Settings save error:",error);  
-  
-  }  
-  
-}  
-  
-/* CHAT STORAGE */  
-  
-function loadChats() {  
-  
-  try {  
-  
-    let savedText = localStorage.getItem(STORAGE_KEY);  
-  
-    /*  
-      انتقال خودکار تاریخچه نسخه ۳.۰  
-      فقط زمانی انجام می‌شود که نسخه جدید  
-      هنوز داده‌ای نداشته باشد.  
-    */  
-  
-    if(!savedText) {  
-  
-      const oldChats = localStorage.getItem(OLD_STORAGE_KEY);  
-  
-      if(oldChats) {  
-  
-        savedText = oldChats;  
-  
-        localStorage.setItem(  
-          STORAGE_KEY,  
-          oldChats  
-        );  
-  
-      }  
-  
-    }  
-  
-    const saved = JSON.parse(savedText || "[]");  
-  
-    chats = Array.isArray(saved) ? saved : [];  
-  
-  } catch(error) {  
-  
-    console.warn("Chat load error:",error);  
-  
-    chats = [];  
-  
-  }  
-  
-  if(chats.length) {  
-  
-    const lastChat = chats[0];  
-  
-    openChat(lastChat.id);  
-  
-  } else {  
-  
-    createNewChat();  
-  
-  }  
-  
-  renderChatList();  
-  
-}  
-  
-function saveChats() {  
-  
-  try {  
-  
-    localStorage.setItem(  
-      STORAGE_KEY,  
-      JSON.stringify(chats)  
-    );  
-  
-  } catch(error) {  
-  
-    showToast("فضای ذخیره‌سازی مرورگر کافی نیست.");  
-  
-  }  
-  
-}  
-  
-function createId() {  
-  
-  return Date.now().toString(36) +  
-    Math.random().toString(36).slice(2,8);  
-  
-}  
-  
-function getCurrentChat() {  
-  
-  return chats.find(chat => chat.id === currentChatId);  
-  
-}  
-  
-/* CREATE CHAT */  
-  
-function createNewChat() {  
-  
-  if(isGenerating) {  
-    stopGeneration();  
-  }  
-  
-  currentChatId = createId();  
-  
-  history = [];  
-  
-  chats.unshift({  
-  
-    id:currentChatId,  
-  
-    title:tr("firstMessage"),  
-  
-    messages:[],  
-  
-    createdAt:Date.now()  
-  
-  });  
-  
-  saveChats();  
-  
-  renderChatList();  
-  renderMessages();  
-  
-  closeSidebar();  
-  
-  messageInput.focus();  
-  
-}  
-  
-/* OPEN CHAT */  
-  
-function openChat(id) {  
-  
-  const chat = chats.find(item => item.id === id);  
-  
-  if(!chat) return;  
-  
-  if(isGenerating && currentChatId !== id) {  
-    stopGeneration();  
-  }  
-  
-  currentChatId = id;  
-  
-  history = Array.isArray(chat.messages)  
-    ? [...chat.messages]  
-    : [];  
-  
-  renderMessages();  
-  renderChatList();  
-  
-  closeSidebar();  
-  
-}  
-  
-/* RENDER CHAT LIST */  
-  
-function renderChatList() {  
-  
-  chatList.innerHTML = "";  
-  
-  if(!chats.length) {  
-  
-    const empty = document.createElement("div");  
-  
-    empty.textContent = tr("empty");  
-  
-    empty.style.cssText =  
-      "color:var(--muted);font-size:12px;padding:15px;";  
-  
-    chatList.appendChild(empty);  
-  
-    return;  
-  
-  }  
-  
-  chats.forEach(chat => {  
-  
-    const item = document.createElement("div");  
-  
-    item.className =  
-      "chat-item" +  
-      (chat.id === currentChatId ? " active" : "");  
-  
-    const name = document.createElement("div");  
-  
-    name.className = "chat-name";  
-  
-    name.textContent =  
-      chat.title || tr("firstMessage");  
-  
-    name.addEventListener("click",() => {  
-      openChat(chat.id);  
-    });  
-  
-    const more = document.createElement("button");  
-  
-    more.className = "more-btn";  
-    more.type = "button";  
-    more.textContent = "⋮";  
-  
-    more.setAttribute(  
-      "aria-label",  
-      "گزینه‌های گفتگو"  
-    );  
-  
-    more.addEventListener("click",event => {  
-  
-      event.stopPropagation();  
-  
-      showChatMenu(item,chat.id);  
-  
-    });  
-  
-    item.appendChild(name);  
-    item.appendChild(more);  
-  
-    chatList.appendChild(item);  
-  
-  });  
-  
-}  
-  
-/* CHAT MENU */  
-  
-function showChatMenu(parent,id) {  
-  
-  document.querySelectorAll(".chat-menu")  
-    .forEach(menu => menu.remove());  
-  
-  const menu = document.createElement("div");  
-  
-  menu.className = "chat-menu";  
-  
-  const renameButton = document.createElement("button");  
-  
-  renameButton.textContent =  
-    "✏️ " + tr("rename");  
-  
-  renameButton.onclick = () => {  
-  
-    menu.remove();  
-  
-    renameChat(id);  
-  
-  };  
-  
-  const deleteButton = document.createElement("button");  
-  
-  deleteButton.className = "delete-option";  
-  
-  deleteButton.textContent =  
-    "🗑️ " + tr("delete");  
-  
-  deleteButton.onclick = () => {  
-  
-    menu.remove();  
-  
-    deleteChat(id);  
-  
-  };  
-  
-  menu.append(renameButton,deleteButton);  
-  
-  parent.appendChild(menu);  
-  
-}  
-  
-/* RENAME CHAT */  
-  
-function renameChat(id) {  
-  
-  const chat = chats.find(item => item.id === id);  
-  
-  if(!chat) return;  
-  
-  showDialog({  
-  
-    title:tr("rename"),  
-  
-    text:tr("renameText"),  
-  
-    input:true,  
-  
-    value:chat.title,  
-  
-    confirmText:tr("confirmRename"),  
-  
-    callback:value => {  
-  
-      const newName = value.trim();  
-  
-      if(!newName) return;  
-  
-      chat.title = newName;  
-  
-      saveChats();  
-  
-      renderChatList();  
-  
-      showToast(tr("renameSuccess"));  
-  
-    }  
-  
-  });  
-  
-}  
-  
-/* DELETE CHAT */  
-  
-function deleteChat(id) {  
-  
-  showDialog({  
-  
-    title:tr("delete"),  
-  
-    text:tr("deleteText"),  
-  
-    confirmText:tr("confirmDelete"),  
-  
-    callback:() => {  
-  
-      if(currentChatId === id && isGenerating) {  
-        stopGeneration();  
-      }  
-  
-      chats = chats.filter(chat => chat.id !== id);  
-  
-      if(currentChatId === id) {  
-  
-        currentChatId = null;  
-  
-        history = [];  
-  
-        if(chats.length) {  
-  
-          openChat(chats[0].id);  
-  
-        } else {  
-  
-          createNewChat();  
-  
-        }  
-  
-      }  
-  
-      saveChats();  
-  
-      renderChatList();  
-  
-      showToast(tr("deleteSuccess"));  
-  
-    }  
-  
-  });  
-  
-}  
-  
-/* RENDER MESSAGES */  
-  
-function renderMessages() {  
-  
-  messages.innerHTML = "";  
-  
-  const chat = getCurrentChat();  
-  
-  if(!chat || !chat.messages || chat.messages.length === 0) {  
-  
-    const welcome = document.createElement("div");  
-  
-    welcome.className = "welcome";  
-  
-    welcome.innerHTML = `  
-      <div class="welcome-logo">Z</div>  
-      <h1>${escapeHTML(tr("welcome"))}</h1>  
-      <p>${escapeHTML(tr("welcomeText"))}</p>  
-      <div class="suggestions">  
-        <button class="suggestion" data-prompt="یک داستان جالب تعریف کن">📖 داستان جالب</button>  
-        <button class="suggestion" data-prompt="هوش مصنوعی چیست؟">🧠 هوش مصنوعی</button>  
-        <button class="suggestion" data-prompt="برای درس خواندن برنامه بده">📚 برنامه درسی</button>  
-      </div>  
-    `;  
-  
-    messages.appendChild(welcome);  
-  
-    welcome.querySelectorAll("[data-prompt]")  
-      .forEach(button => {  
-  
-        button.addEventListener("click",() => {  
-  
-          messageInput.value = button.dataset.prompt;  
-  
-          sendMessage();  
-  
-        });  
-  
-      });  
-  
-    return;  
-  
-  }  
-  
-  chat.messages.forEach(message => {  
-  
-    let content = message.content || "";  
-  
-    /*  
-      فیلتر پاسخ‌های قدیمی هنگام نمایش  
-      نیز اجرا می‌شود.  
-    */  
-  
-    if(message.role !== "user") {  
-      content = cleanAIResponse(content);  
-    }  
-  
-    addMessageToDOM(  
-      message.role,  
-      content,  
-      false  
-    );  
-  
-  });  
-  
-  scrollToBottom();  
-  
-}  
-  
-/* ESCAPE HTML */  
-  
-function escapeHTML(value) {  
-  
-  return String(value ?? "")  
-  
-    .replace(/&/g,"&amp;")  
-  
-    .replace(/</g,"&lt;")  
-  
-    .replace(/>/g,"&gt;")  
-  
-    .replace(/"/g,"&quot;")  
-  
-    .replace(/'/g,"&#039;");  
-  
-}  
-  
-/* BASIC MARKDOWN */  
-  
-function formatMessage(text) {  
-  
-  let safe = escapeHTML(text);  
-  
-  safe = safe.replace(  
-    /```([\s\S]*?)```/g,  
-    "<pre><code>$1</code></pre>"  );
-
+// Inline code
 safe = safe.replace(
-/([^]+)`/g,
+/"([^"]+)`/g,
 "<code>$1</code>"
 );
 
+// Bold
 safe = safe.replace(
 /**(.*?)**/g,
 "<strong>$1</strong>"
 );
 
+// Italic
 safe = safe.replace(
 /*(.*?)*/g,
 "<em>$1</em>"
 );
 
-safe = safe.replace(
-/\n/g,
-"<br>"
-);
+// Line breaks
+safe = safe.replace(/\n/g, "<br>");
 
 return safe;
-
-}
-
-/* ADD MESSAGE TO DOM */
-
-function addMessageToDOM(role,content,animate=true) {
-
-const welcome = messages.querySelector(".welcome");
-
-if(welcome) {
-welcome.remove();
-}
-
-const wrapper = document.createElement("div");
-
-wrapper.className =
-"message " +
-(role === "user" ? "user" : "assistant");
-
-const avatar = document.createElement("div");
-
-avatar.className = "avatar";
-
-avatar.textContent =
-role === "user" ? "ش" : "Z";
-
-const body = document.createElement("div");
-
-body.className = "message-content";
-
-body.innerHTML = formatMessage(content || "");
-
-wrapper.appendChild(avatar);
-wrapper.appendChild(body);
-
-if(role !== "user" && content) {
-
-const actions = document.createElement("div");  
-
-actions.className = "message-actions";  
-
-const copyButton = document.createElement("button");  
-
-copyButton.textContent =  
-  "📋 " + tr("copy");  
-
-copyButton.onclick = async () => {  
-
-  try {  
-
-    await navigator.clipboard.writeText(content);  
-
-    showToast(tr("copied"));  
-
-  } catch(error) {  
-
-    showToast("امکان کپی متن وجود ندارد.");  
-
-  }  
-
-};  
-
-actions.appendChild(copyButton);  
-
-body.appendChild(actions);
-
-}
-
-if(animate) {
-
-wrapper.style.opacity = "0";  
-
-wrapper.style.transform = "translateY(8px)";
-
-}
-
-messages.appendChild(wrapper);
-
-if(animate) {
-
-requestAnimationFrame(() => {  
-
-  wrapper.style.transition = ".2s";  
-
-  wrapper.style.opacity = "1";  
-
-  wrapper.style.transform = "translateY(0)";  
-
-});
-
-}
-
-if(window.MathJax && MathJax.typesetPromise) {
-
-MathJax.typesetPromise([body]).catch(() => {});
-
-}
-
-scrollToBottom();
-
-return body;
-
-}
-
-/* UPDATE ASSISTANT MESSAGE */
-
-function updateAssistantMessage(element,content) {
-
-if(!element) return;
-
-element.innerHTML = formatMessage(content);
-
-if(window.MathJax && MathJax.typesetPromise) {
-
-MathJax.typesetPromise([element]).catch(() => {});
-
-}
-
-scrollToBottom();
-
-}
-
-/* SCROLL */
-
-function scrollToBottom() {
-
-requestAnimationFrame(() => {
-
-chatArea.scrollTop = chatArea.scrollHeight;
-
-});
-
 }
 
 /* TOAST */
@@ -2470,332 +666,368 @@ chatArea.scrollTop = chatArea.scrollHeight;
 let toastTimer = null;
 
 function showToast(message) {
-
-const container = $("toastContainer");
-
-container.innerHTML = "";
-
-const toast = document.createElement("div");
-
-toast.className = "zero-toast";
-
-toast.textContent = message;
-
-container.appendChild(toast);
+toastElement.textContent = message;
+toastElement.style.display = "block";
 
 clearTimeout(toastTimer);
 
 toastTimer = setTimeout(() => {
-
-toast.remove();
-
-},2600);
-
+toastElement.style.display = "none";
+}, 2600);
 }
 
-/* CUSTOM DIALOG */
+/* FIND ACTIVE CHAT */
 
-function showDialog(options={}) {
-
-$("dialogTitle").textContent =
-options.title || "";
-
-$("dialogText").textContent =
-options.text || "";
-
-$("dialogConfirm").textContent =
-options.confirmText || tr("confirmDelete");
-
-$("dialogCancel").textContent =
-tr("cancel");
-
-const input = $("dialogInput");
-
-input.classList.toggle(
-"hidden",
-!options.input
-);
-
-input.value = options.value || "";
-
-dialogCallback = options.callback || null;
-
-dialogOverlay.classList.add("show");
-
-if(options.input) {
-
-setTimeout(() => input.focus(),100);
-
+function getActiveChat() {
+return chats.find(chat => chat.id === activeChatId) || null;
 }
 
+/* CREATE CHAT */
+
+function createNewChat() {
+
+if (isGenerating) {
+showToast("ابتدا پاسخ فعلی را متوقف کنید.");
+return;
 }
 
-function closeDialog() {
+const chat = {
+id: generateId(),
+title: "گفت‌وگوی جدید",
+messages: [],
+createdAt: Date.now()
+};
 
-dialogOverlay.classList.remove("show");
+chats.unshift(chat);
 
-dialogCallback = null;
+activeChatId = chat.id;
 
-}
+saveChats();
+renderChatList();
+renderMessages();
 
-$("dialogCancel").addEventListener(
-"click",
-closeDialog
-);
+messageInput.focus();
 
-$("dialogConfirm").addEventListener("click",() => {
-
-const callback = dialogCallback;
-
-const value = $("dialogInput").value;
-
-closeDialog();
-
-if(callback) {
-callback(value);
-}
-
-});
-
-dialogOverlay.addEventListener("click",event => {
-
-if(event.target === dialogOverlay) {
-closeDialog();
-}
-
-});
-
-/* SIDEBAR */
-
-function openSidebar() {
-
-sidebar.classList.add("open");
-
-backdrop.classList.add("show");
-
-}
-
-function closeSidebar() {
-
+if (window.innerWidth <= 750) {
 sidebar.classList.remove("open");
+}
+}
 
-backdrop.classList.remove("show");
+/* OPEN CHAT */
+
+function openChat(id) {
+
+if (isGenerating) {
+showToast("ابتدا پاسخ فعلی را متوقف کنید.");
+return;
+}
+
+const chat = chats.find(item => item.id === id);
+
+if (!chat) return;
+
+activeChatId = id;
+
+renderChatList();
+renderMessages();
+
+if (window.innerWidth <= 750) {
+sidebar.classList.remove("open");
+}
+}
+
+/* RENDER CHAT LIST */
+
+function renderChatList() {
+
+chatList.replaceChildren();
+
+chats.forEach(chat => {
+
+const item = document.createElement("div");
+
+item.className = "chat-item";
+
+if (chat.id === activeChatId) {
+  item.classList.add("active");
+}
+
+const title = document.createElement("span");
+
+title.textContent = chat.title || "گفت‌وگوی جدید";
+
+const menu = document.createElement("button");
+
+menu.textContent = "⋯";
+menu.className = "icon-btn";
+menu.style.padding = "3px 8px";
+
+item.appendChild(title);
+item.appendChild(menu);
+
+item.addEventListener("click", event => {
+
+  if (event.target === menu) return;
+
+  openChat(chat.id);
+
+});
+
+menu.addEventListener("click", event => {
+
+  event.stopPropagation();
+
+  const action = prompt(
+    "برای تغییر نام عدد ۱ و برای حذف عدد ۲ را وارد کنید."
+  );
+
+  if (action === "1") {
+
+    const newTitle = prompt(
+      "نام جدید گفتگو:",
+      chat.title
+    );
+
+    if (newTitle && newTitle.trim()) {
+      chat.title = newTitle.trim().slice(0, 70);
+      saveChats();
+      renderChatList();
+    }
+
+  } else if (action === "2") {
+
+    if (confirm("این گفتگو حذف شود؟")) {
+
+      chats = chats.filter(
+        item => item.id !== chat.id
+      );
+
+      if (activeChatId === chat.id) {
+        activeChatId = null;
+        createNewChat();
+      } else {
+        saveChats();
+        renderChatList();
+      }
+
+    }
+
+  }
+
+});
+
+chatList.appendChild(item);
+
+});
 
 }
 
-$("sidebarBtn").addEventListener(
-"click",
-openSidebar
-);
+/* RENDER MESSAGES */
 
-backdrop.addEventListener(
-"click",
-closeSidebar
-);
+function renderMessages() {
 
-/* NEW CHAT BUTTONS */
+messageContainer.replaceChildren();
 
-$("newChatBtn").addEventListener(
-"click",
-createNewChat
-);
+const chat = getActiveChat();
 
-$("topNewChat").addEventListener(
-"click",
-createNewChat
-);
+if (!chat || !chat.messages.length) {
 
-/* SETTINGS OPEN / CLOSE */
+const welcomeBox = document.createElement("div");
 
-$("settingsBtn").addEventListener("click",() => {
+welcomeBox.className = "welcome";
 
-settingsOverlay.classList.add("show");
+welcomeBox.innerHTML = `
+  <h1>ZERO AI</h1>
+  <p>
+    به نسل جدید دستیار هوشمند خوش آمدید.
+    <br>
+    چه کاری می‌توانم برایتان انجام دهم؟
+  </p>
+`;
 
-closeSidebar();
-
-});
-
-$("closeSettings").addEventListener("click",() => {
-
-settingsOverlay.classList.remove("show");
-
-});
-
-settingsOverlay.addEventListener("click",event => {
-
-if(event.target === settingsOverlay) {
-
-settingsOverlay.classList.remove("show");
-
-}
-
-});
-
-/* TOOLS MENU */
-
-toolsPlusBtn.addEventListener("click",event => {
-
-event.stopPropagation();
-
-const opened = toolsMenu.classList.toggle("open");
-
-toolsPlusBtn.setAttribute(
-"aria-expanded",
-String(opened)
-);
-
-});
-
-document.addEventListener("click",event => {
-
-if(
-!toolsMenu.contains(event.target) &&
-event.target !== toolsPlusBtn
-) {
-
-toolsMenu.classList.remove("open");  
-
-toolsPlusBtn.setAttribute(  
-  "aria-expanded",  
-  "false"  
-);
-
-}
-
-});
-
-/* WEB SEARCH SWITCH */
-
-webSearchOption.addEventListener("click",() => {
-
-webSearchEnabled = !webSearchEnabled;
-
-updateSearchUI();
-
-showToast(
-webSearchEnabled
-? tr("toastSearch")
-: tr("toastSearchOff")
-);
-
-toolsMenu.classList.remove("open");
-
-});
-
-function updateSearchUI() {
-
-webSearchOption.classList.toggle(
-"selected",
-webSearchEnabled
-);
-
-$("webSearchCheck").textContent =
-webSearchEnabled ? "✓" : "";
-
-searchModeNote.classList.toggle(
-"show",
-webSearchEnabled
-);
-
-searchModeNote.textContent =
-webSearchEnabled
-? "🌐 " + tr("searchOn")
-: "";
-
-}
-
-/* DICTIONARY */
-
-$("dictionaryOption").addEventListener("click",() => {
-
-const selectedText =
-window.getSelection().toString().trim();
-
-const currentText =
-messageInput.value.trim();
-
-const word = selectedText || currentText;
-
-if(!word) {
-
-showToast("ابتدا یک واژه را انتخاب یا وارد کن.");  
+messageContainer.appendChild(welcomeBox);
 
 return;
 
 }
 
-messageInput.value =
-tr("dictionaryPrompt") + " " + word;
+chat.messages.forEach(message => {
 
-messageInput.focus();
-
-toolsMenu.classList.remove("open");
-
-messageInput.dispatchEvent(
-new Event("input")
+addMessageToScreen(
+  message.role,
+  message.content,
+  false
 );
 
 });
 
+messages.scrollTop = messages.scrollHeight;
+
+typesetMath();
+
+}
+
+/* ADD MESSAGE */
+
+function addMessageToScreen(role, content, shouldScroll = true) {
+
+const wrapper = document.createElement("div");
+
+wrapper.className =
+"message " + (role === "user" ? "user" : "ai");
+
+const label = document.createElement("div");
+
+label.className = "message-label";
+
+label.textContent =
+role === "user" ? "شما" : "ZERO AI";
+
+const bubble = document.createElement("div");
+
+bubble.className = "bubble";
+
+bubble.innerHTML = formatMessage(content);
+
+wrapper.appendChild(label);
+wrapper.appendChild(bubble);
+
+messageContainer.appendChild(wrapper);
+
+if (shouldScroll) {
+messages.scrollTop = messages.scrollHeight;
+}
+
+return bubble;
+}
+
+/* MATHJAX */
+
+function typesetMath() {
+
+if (
+window.MathJax &&
+window.MathJax.typesetPromise
+) {
+
+window.MathJax.typesetPromise([
+  messageContainer
+]).catch(error => {
+  console.warn("MathJax error:", error);
+});
+
+}
+
+}
+
+/* APPLY SETTINGS */
+
+function applySettings() {
+
+document.body.classList.toggle(
+"light",
+!settings.dark
+);
+
+document.documentElement.style.setProperty(
+"--accent",
+settings.accent
+);
+
+$("webSearchToggle").checked = settings.webSearch;
+
+$("deepThinkToggle").checked = settings.deepThink;
+
+$("darkToggle").checked = settings.dark;
+
+$("themeBtn").textContent =
+settings.dark ? "☀" : "☾";
+
+}
+
+/* LOAD SETTINGS */
+
+function loadSettings() {
+
+const stored = readStorage(
+SETTINGS_KEY,
+{}
+);
+
+settings = {
+...settings,
+...stored
+};
+
+applySettings();
+
+}
+
+/* SETTINGS EVENTS */
+
+$("settingsBtn").addEventListener("click", () => {
+settingsModal.classList.add("show");
+});
+
+$("closeSettings").addEventListener("click", () => {
+settingsModal.classList.remove("show");
+});
+
+$("aboutBtn").addEventListener("click", () => {
+aboutModal.classList.add("show");
+});
+
+$("closeAbout").addEventListener("click", () => {
+aboutModal.classList.remove("show");
+});
+
+settingsModal.addEventListener("click", event => {
+if (event.target === settingsModal) {
+settingsModal.classList.remove("show");
+}
+});
+
+aboutModal.addEventListener("click", event => {
+if (event.target === aboutModal) {
+aboutModal.classList.remove("show");
+}
+});
+
 /* THEME */
 
-function applyTheme() {
+$("themeBtn").addEventListener("click", () => {
 
-if(currentTheme === "light") {
+settings.dark = !settings.dark;
 
-document.documentElement.style.setProperty("--bg","#f4f5f7");  
-document.documentElement.style.setProperty("--panel","#ffffff");  
-document.documentElement.style.setProperty("--panel2","#eceef2");  
-document.documentElement.style.setProperty("--text","#202127");  
-document.documentElement.style.setProperty("--muted","#707782");  
-document.documentElement.style.setProperty("--border","#d9dce3");  
-document.documentElement.style.setProperty("--user","#e5e7eb");  
+applySettings();
+saveSettings();
 
-document.querySelector(".sidebar").style.background =  
-  "#eef0f4";
+});
 
-} else {
+$("darkToggle").addEventListener("change", event => {
 
-document.documentElement.style.setProperty("--bg","#111318");  
-document.documentElement.style.setProperty("--panel","#191c24");  
-document.documentElement.style.setProperty("--panel2","#222632");  
-document.documentElement.style.setProperty("--text","#f4f4f5");  
-document.documentElement.style.setProperty("--muted","#a1a1aa");  
-document.documentElement.style.setProperty("--border","#303440");  
-document.documentElement.style.setProperty("--user","#303044");  
+settings.dark = event.target.checked;
 
-document.querySelector(".sidebar").style.background =  
-  "#171920";
+applySettings();
+saveSettings();
 
-}
+});
 
-$("darkTheme").classList.toggle(
-"selected",
-currentTheme === "dark"
-);
+/* WEB SEARCH */
 
-$("lightTheme").classList.toggle(
-"selected",
-currentTheme === "light"
-);
+$("webSearchToggle").addEventListener("change", event => {
 
-}
-
-$("darkTheme").addEventListener("click",() => {
-
-currentTheme = "dark";
-
-applyTheme();
+settings.webSearch = event.target.checked;
 
 saveSettings();
 
 });
 
-$("lightTheme").addEventListener("click",() => {
+/* DEEP THINK */
 
-currentTheme = "light";
+$("deepThinkToggle").addEventListener("change", event => {
 
-applyTheme();
+settings.deepThink = event.target.checked;
 
 saveSettings();
 
@@ -2803,626 +1035,439 @@ saveSettings();
 
 /* ACCENT COLORS */
 
-function applyAccent() {
+document.querySelectorAll(".color").forEach(button => {
 
-document.documentElement.style.setProperty(
-"--accent",
-currentAccent
-);
+button.addEventListener("click", () => {
 
-document.querySelectorAll(".color-option")
-.forEach(button => {
+settings.accent = button.dataset.color;
 
-button.classList.toggle(  
-    "selected",  
-    button.dataset.color === currentAccent  
-  );  
-
-});
-
-}
-
-$("colorOptions").addEventListener("click",event => {
-
-const button = event.target.closest(".color-option");
-
-if(!button) return;
-
-currentAccent = button.dataset.color;
-
-applyAccent();
-
+applySettings();
 saveSettings();
 
 });
 
-/* LANGUAGE */
+});
 
-function applyLanguage() {
+/* SIDEBAR */
 
-const t =
-translations[currentLanguage] || translations.fa;
+$("menuBtn").addEventListener("click", () => {
+sidebar.classList.toggle("open");
+});
 
-document.documentElement.lang = currentLanguage;
+/* NEW CHAT */
 
-document.documentElement.dir =
-["fa","ar"].includes(currentLanguage)
-? "rtl"
-: "ltr";
+$("newChatBtn").addEventListener("click", createNewChat);
 
-$("newChatBtn").textContent = t.newChat;
+/* SEND BUTTON */
 
-$("historyLabel").textContent = t.history;
+sendBtn.addEventListener("click", () => {
 
-$("settingsBtn").textContent =
-"⚙️ " + t.settings;
-
-$("welcomeTitle").textContent = t.welcome;
-
-$("welcomeText").textContent = t.welcomeText;
-
-messageInput.placeholder = t.placeholder;
-
-sendBtn.setAttribute("aria-label",t.send);
-
-stopBtn.setAttribute("aria-label",t.stop);
-
-$("footerNote").textContent = t.footer;
-
-$("toolsMenuTitle").textContent = t.tools;
-
-$("webSearchText").textContent = t.search;
-
-$("dictionaryText").textContent = t.dictionary;
-
-$("settingsTitle").textContent = t.settingsTitle;
-
-$("languageLabel").textContent = t.language;
-
-$("themeLabel").textContent = t.theme;
-
-$("colorLabel").textContent = t.color;
-
-$("darkTheme").textContent = t.dark;
-
-$("lightTheme").textContent = t.light;
-
-$("languageSelect").value = currentLanguage;
-
-updateSearchUI();
-
-renderChatList();
-
-if(!history.length) {
-renderMessages();
+if (typeof window.sendMessage === "function") {
+window.sendMessage();
 }
-
-}
-
-$("languageSelect").addEventListener("change",event => {
-
-currentLanguage = event.target.value;
-
-saveSettings();
-
-applyLanguage();
 
 });
 
-/* INPUT AUTO RESIZE */
+/* STOP BUTTON */
 
-messageInput.addEventListener("input",() => {
+stopBtn.addEventListener("click", () => {
 
-messageInput.style.height = "auto";
-
-messageInput.style.height =
-Math.min(messageInput.scrollHeight,150) + "px";
+if (abortController) {
+abortController.abort();
+}
 
 });
 
 /* ENTER TO SEND */
 
-messageInput.addEventListener("keydown",event => {
+messageInput.addEventListener("keydown", event => {
 
-if(
+if (
 event.key === "Enter" &&
-!event.shiftKey &&
-!event.isComposing
+!event.shiftKey
 ) {
 
-event.preventDefault();  
+event.preventDefault();
 
-sendMessage();
+if (typeof window.sendMessage === "function") {
+  window.sendMessage();
+}
 
 }
 
 });
 
-/* SUGGESTIONS */
+/* AUTO RESIZE */
 
-document.querySelectorAll("[data-prompt]")
-.forEach(button => {
+messageInput.addEventListener("input", () => {
 
-button.addEventListener("click",() => {  
+messageInput.style.height = "auto";
 
-  messageInput.value = button.dataset.prompt;  
-
-  messageInput.dispatchEvent(  
-    new Event("input")  
-  );  
-
-  sendMessage();  
-
-});
+messageInput.style.height =
+Math.min(messageInput.scrollHeight, 160) + "px";
 
 });
 
 /* GENERATION UI */
 
-function setGenerating(state) {
+function setGenerating(value) {
 
-isGenerating = state;
+isGenerating = value;
 
 sendBtn.style.display =
-state ? "none" : "flex";
+value ? "none" : "block";
 
 stopBtn.style.display =
-state ? "flex" : "none";
+value ? "block" : "none";
 
-messageInput.disabled = false;
-
-sendBtn.disabled = state;
+messageInput.disabled = value;
 
 }
 
-/* STOP GENERATION */
-
-function stopGeneration() {
-
-if(!isGenerating || !currentController) return;
-
-currentController.abort();
-
-}
-
-stopBtn.addEventListener(
-"click",
-stopGeneration
-);
-
-/* INITIALIZE */
+/* INITIALIZATION */
 
 function initializeZERO() {
 
 loadSettings();
 
-applyTheme();
+const storedChats = readStorage(
+STORAGE_KEY,
+[]
+);
 
-applyAccent();
+chats = Array.isArray(storedChats)
+? storedChats.filter(chat =>
+chat &&
+typeof chat.id === "string" &&
+Array.isArray(chat.messages)
+)
+: [];
 
-applyLanguage();
+if (chats.length > 0) {
 
-loadChats();
+activeChatId = chats[0].id;
 
-updateSearchUI();
+renderChatList();
+renderMessages();
 
-setGenerating(false);
+} else {
+
+createNewChat();
 
 }
 
+}
+
+/* START */
+
 initializeZERO();
 
-/* PART 3 CONTINUES HERE */
+  </script><script>
+/* =====================================
+   ZERO AI 3.2
+   PART 3 — AI CONNECTION
+===================================== */
 
-  </script><script>  
-  
-/* ==============================  
-   ZERO AI 3.1  
-   PART 3 — AI CONNECTION  
-============================== */  
-  
-/*  
-  فیلتر جمله قدیمی:  
-  فقط همان عبارت مشخص حذف می‌شود و  
-  متن‌های دیگر پاسخ دست‌نخورده می‌مانند.  
-*/  
-  
-function cleanAIResponse(text) {  
-  
-  if(typeof text !== "string") {  
-    return "";  
-  }  
-  
-  const oldSentence =  
-    /من می‌توانم به شما برخی از اخبار هوش مصنوعی را ارائه کنم که تاکنون منتشر شده‌اند[.،]?\s*اما توجه داشته باشید که من در سال 2023 فعال شده‌ام و اطلاعات من تا آن زمان محدود است[.،]?/gi;  
-  
-  return text  
-    .replace(oldSentence,"")  
-    .replace(/\n{3,}/g,"\n\n")  
-    .trim();  
-  
-}  
-  
-/* EXTRACT AI RESPONSE */  
-  
-function extractAIResponse(data) {  
-  
-  if(typeof data === "string") {  
-    return data;  
-  }  
-  
-  if(!data || typeof data !== "object") {  
-    return "";  
-  }  
-  
-  const candidates = [  
-  
-    data.response,  
-    data.answer,  
-    data.message,  
-    data.text,  
-    data.output,  
-    data.content,  
-  
-    data.result?.response,  
-    data.result?.answer,  
-    data.result?.text,  
-  
-    data.data?.response,  
-    data.data?.answer,  
-    data.data?.text,  
-  
-    data.choices?.[0]?.message?.content,  
-    data.choices?.[0]?.text  
-  
-  ];  
-  
-  for(const candidate of candidates) {  
-  
-    if(typeof candidate === "string" && candidate.trim()) {  
-      return candidate;  
-    }  
-  
-  }  
-  
-  return "";  
-  
-}  
-  
-/* SEND MESSAGE */  
-  
-async function sendMessage() {  
-  
-  const text = messageInput.value.trim();  
-  
-  if(!text || isGenerating) {  
-    return;  
-  }  
-  
-  /*  
-    اگر گفت‌وگوی فعلی وجود نداشت،  
-    یک گفت‌وگوی جدید ایجاد می‌کنیم.  
-  */  
-  
-  if(!getCurrentChat()) {  
-    createNewChat();  
-  }  
-  
-  const requestChatId = currentChatId;  
-  
-  const requestChat = chats.find(  
-    chat => chat.id === requestChatId  
-  );  
-  
-  if(!requestChat) {  
-    return;  
-  }  
-  
-  /*  
-    تاریخچه قبل از اضافه شدن پیام جدید  
-    برای ارسال به Worker آماده می‌شود.  
-  */  
-  
-  const previousHistory = Array.isArray(requestChat.messages)  
-    ? requestChat.messages.map(message => ({  
-        role:message.role,  
-        content:message.content  
-      }))  
-    : [];  
-  
-  /*  
-    پیام کاربر به تاریخچه اضافه می‌شود.  
-  */  
-  
-  const userMessage = {  
-    role:"user",  
-    content:text  
-  };  
-  
-  requestChat.messages.push(userMessage);  
-  
-  /*  
-    برای اولین پیام، عنوان گفت‌وگو  
-    از متن همان پیام ساخته می‌شود.  
-  */  
-  
-  if(  
-    requestChat.messages.filter(  
-      message => message.role === "user"  
-    ).length === 1  
-  ) {  
-  
-    requestChat.title =  
-      text.length > 35  
-        ? text.slice(0,35) + "..."  
-        : text;  
-  
-  }  
-  
-  messageInput.value = "";  
-  
-  messageInput.style.height = "auto";  
-  
-  saveChats();  
-  
-  renderChatList();  
-  
-  /*  
-    اگر همین گفت‌وگو باز است،  
-    پیام را نمایش می‌دهیم.  
-  */  
-  
-  if(currentChatId === requestChatId) {  
-  
-    addMessageToDOM(  
-      "user",  
-      text  
-    );  
-  
-  }  
-  
-  /*  
-    نمایش وضعیت انتظار  
-  */  
-  
-  const loadingElement = document.createElement("div");  
-  
-  loadingElement.className = "message assistant";  
-  
-  loadingElement.innerHTML = `  
-    <div class="avatar">Z</div>  
-    <div class="message-content">  
-      <span class="typing-indicator">  
-        <span></span>  
-        <span></span>  
-        <span></span>  
-      </span>  
-    </div>  
-  `;  
-  
-  if(currentChatId === requestChatId) {  
-    messages.appendChild(loadingElement);  
-    scrollToBottom();  
-  }  
-  
-  setGenerating(true);  
-  
-  currentController = new AbortController();  
-  
-  try {  
-  
-    /*  
-      درخواست به Worker قبلی.  
-  
-      آدرس Worker تغییر نکرده است.  
-      ساختار اطلاعات ارسالی نیز حفظ شده است.  
-    */  
-  
-    const response = await fetch(API_URL, {  
-  
-      method:"POST",  
-  
-      headers:{  
-        "Content-Type":"application/json"  
-      },  
-  
-      body:JSON.stringify({  
-  
-        message:text,  
-  
-        history:previousHistory,  
-  
-        language:currentLanguage,  
-  
-        webSearch:webSearchEnabled,  
-  
-        search:webSearchEnabled  
-  
-      }),  
-  
-      signal:currentController.signal  
-  
-    });  
-  
-    if(!response.ok) {  
-  
-      throw new Error(  
-        "HTTP Error: " + response.status  
-      );  
-  
-    }  
-  
-    const data = await response.json();  
-  
-    let answer = extractAIResponse(data);  
-  
-    if(!answer) {  
-  
-      throw new Error(  
-        "پاسخ معتبری از سرور دریافت نشد."  
-      );  
-  
-    }  
-  
-    /*  
-      حذف عبارت قدیمی از پاسخ دریافتی  
-    */  
-  
-    answer = cleanAIResponse(answer);  
-  
-    if(!answer) {  
-  
-      answer = "پاسخی برای نمایش دریافت نشد.";  
-  
-    }  
-  
-    /*  
-      ذخیره پاسخ در همان گفت‌وگویی که  
-      درخواست از آن ارسال شده است.  
-    */  
-  
-    const targetChat = chats.find(  
-      chat => chat.id === requestChatId  
-    );  
-  
-    if(targetChat) {  
-  
-      targetChat.messages.push({  
-  
-        role:"assistant",  
-  
-        content:answer  
-  
-      });  
-  
-      saveChats();  
-  
-    }  
-  
-    /*  
-      اگر کاربر هنگام دریافت پاسخ  
-      به گفت‌وگوی دیگری رفته باشد،  
-      پاسخ در گفت‌وگوی قبلی ذخیره می‌شود  
-      اما صفحه فعلی تغییر نمی‌کند.  
-    */  
-  
-    if(currentChatId === requestChatId) {  
-  
-      loadingElement.remove();  
-  
-      addMessageToDOM(  
-        "assistant",  
-        answer  
-      );  
-  
-    }  
-  
-  } catch(error) {  
-  
-    loadingElement.remove();  
-  
-    if(error.name === "AbortError") {  
-  
-      const targetChat = chats.find(  
-        chat => chat.id === requestChatId  
-      );  
-  
-      if(targetChat) {  
-  
-        targetChat.messages.push({  
-  
-          role:"assistant",  
-  
-          content:tr("stopped")  
-  
-        });  
-  
-        saveChats();  
-  
-      }  
-  
-      if(currentChatId === requestChatId) {  
-  
-        addMessageToDOM(  
-          "assistant",  
-          tr("stopped")  
-        );  
-  
-      }  
-  
-    } else {  
-  
-      console.error(  
-        "ZERO AI connection error:",  
-        error  
-      );  
-  
-      if(currentChatId === requestChatId) {  
-  
-        addMessageToDOM(  
-          "assistant",  
-          tr("error")  
-        );  
-  
-      }  
-  
-    }  
-  
-  } finally {  
-  
-    currentController = null;  
-  
-    setGenerating(false);  
-  
-    messageInput.focus();  
-  
-  }  
-  
-}  
-  
-/* SEND BUTTON */  
-  
-sendBtn.addEventListener(  
-  "click",  
-  sendMessage  
-);  
-  
-/* STOP BUTTON */  
-  
-stopBtn.addEventListener("click",() => {  
-  
-  stopGeneration();  
-  
-});  
-  
-/* KEYBOARD SHORTCUTS */  
-  
-document.addEventListener("keydown",event => {  
-  
-  if(event.key === "Escape") {  
-  
-    closeDialog();  
-  
-    settingsOverlay.classList.remove("show");  
-  
-    toolsMenu.classList.remove("open");  
-  
-    closeSidebar();  
-  
-  }  
-  
-});  
-  
-/* VERSION INFO */  
-  
-console.log(  
-  "%c ZERO AI 3.1 ",  
-  "background:#10a37f;color:white;font-size:16px;font-weight:bold;padding:6px 12px;border-radius:6px;"  
-);  
-  
-console.log(  
-  "ZERO AI 3.1 initialized successfully."  
-);  
-  
-</script>  </body>  
+"use strict";
+
+/* WORKER API */
+
+const API_URL =
+  "https://my-ai-brain.ranjgaranhossein.workers.dev/";
+
+/* REQUEST TIMEOUT */
+
+const REQUEST_TIMEOUT = 120000;
+
+/* SEND MESSAGE */
+
+window.sendMessage = async function () {
+
+  if (isGenerating) return;
+
+  const userText = messageInput.value.trim();
+
+  if (!userText) return;
+
+  let chat = getActiveChat();
+
+  if (!chat) {
+
+    createNewChat();
+
+    chat = getActiveChat();
+
+  }
+
+  if (!chat) {
+    showToast("ایجاد گفتگو با مشکل مواجه شد.");
+    return;
+  }
+
+  /* SAVE USER MESSAGE */
+
+  chat.messages.push({
+    role: "user",
+    content: userText
+  });
+
+  if (chat.messages.filter(
+    item => item.role === "user"
+  ).length === 1) {
+
+    chat.title = userText.slice(0, 45);
+
+  }
+
+  messageInput.value = "";
+  messageInput.style.height = "auto";
+
+  saveChats();
+  renderChatList();
+
+  renderMessages();
+
+  /* GENERATION START */
+
+  setGenerating(true);
+
+  abortController = new AbortController();
+
+  const currentController = abortController;
+
+  const aiBubble = addMessageToScreen(
+    "assistant",
+    "در حال فکر کردن..."
+  );
+
+  let timeoutId = setTimeout(() => {
+    currentController.abort();
+  }, REQUEST_TIMEOUT);
+
+  try {
+
+    /* HISTORY */
+
+    const history = chat.messages
+      .slice(-20)
+      .map(item => ({
+        role: item.role,
+        content: item.content
+      }));
+
+    /* REQUEST DATA */
+
+    const requestData = {
+
+      message: userText,
+
+      history: history,
+
+      language: "fa",
+
+      webSearch: settings.webSearch,
+
+      search: settings.webSearch,
+
+      deepThink: settings.deepThink
+
+    };
+
+    /* API REQUEST */
+
+    const response = await fetch(API_URL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify(requestData),
+
+      signal: currentController.signal
+
+    });
+
+    if (!response.ok) {
+
+      throw new Error(
+        "HTTP Error: " + response.status
+      );
+
+    }
+
+    /* READ RESPONSE */
+
+    const data = await response.json();
+
+    if (currentController !== abortController) {
+      return;
+    }
+
+    /* EXTRACT AI TEXT */
+
+    let answer = "";
+
+    if (typeof data === "string") {
+
+      answer = data;
+
+    } else if (typeof data.answer === "string") {
+
+      answer = data.answer;
+
+    } else if (typeof data.response === "string") {
+
+      answer = data.response;
+
+    } else if (typeof data.message === "string") {
+
+      answer = data.message;
+
+    } else if (
+      data.result &&
+      typeof data.result === "string"
+    ) {
+
+      answer = data.result;
+
+    } else if (
+      data.choices &&
+      data.choices[0] &&
+      data.choices[0].message
+    ) {
+
+      answer = data.choices[0].message.content;
+
+    } else {
+
+      throw new Error(
+        "فرمت پاسخ Worker شناخته نشد."
+      );
+
+    }
+
+    if (!answer.trim()) {
+
+      throw new Error(
+        "پاسخ دریافتی خالی است."
+      );
+
+    }
+
+    /* DISPLAY ANSWER */
+
+    aiBubble.innerHTML = formatMessage(answer);
+
+    /* SAVE ANSWER */
+
+    chat.messages.push({
+
+      role: "assistant",
+
+      content: answer
+
+    });
+
+    saveChats();
+
+    typesetMath();
+
+    messages.scrollTop = messages.scrollHeight;
+
+  } catch (error) {
+
+    console.error("ZERO AI Error:", error);
+
+    let errorMessage = "";
+
+    if (error.name === "AbortError") {
+
+      errorMessage =
+        "درخواست متوقف شد یا زمان پاسخ‌گویی به پایان رسید.";
+
+    } else if (error instanceof TypeError) {
+
+      errorMessage =
+        "ارتباط با سرور برقرار نشد. اتصال اینترنت یا تنظیمات Worker را بررسی کنید.";
+
+    } else {
+
+      errorMessage =
+        "در دریافت پاسخ مشکلی رخ داد: " +
+        error.message;
+
+    }
+
+    aiBubble.textContent = errorMessage;
+
+    chat.messages.push({
+
+      role: "assistant",
+
+      content: errorMessage
+
+    });
+
+    saveChats();
+
+  } finally {
+
+    clearTimeout(timeoutId);
+
+    if (currentController === abortController) {
+
+      abortController = null;
+
+      setGenerating(false);
+
+      messageInput.focus();
+
+    }
+
+  }
+
+};
+
+/* STOP GENERATION */
+
+function stopGeneration() {
+
+  if (abortController) {
+
+    abortController.abort();
+
+  }
+
+}
+
+/* GLOBAL ERROR HANDLING */
+
+window.addEventListener("error", event => {
+
+  console.error(
+    "ZERO AI JavaScript Error:",
+    event.error || event.message
+  );
+
+});
+
+window.addEventListener(
+  "unhandledrejection",
+  event => {
+
+    console.error(
+      "ZERO AI Promise Error:",
+      event.reason
+    );
+
+  }
+);
+
+/* FINAL INITIALIZATION */
+
+console.log("ZERO AI 3.2 initialized successfully.");
+
+</script></body>
 </html>
